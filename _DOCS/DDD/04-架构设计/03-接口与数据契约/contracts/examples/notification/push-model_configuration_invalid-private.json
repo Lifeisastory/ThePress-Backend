@@ -1,0 +1,10 @@
+{
+  "type": "MODEL_CONFIGURATION_INVALID",
+  "notificationId": "n_7",
+  "version": 1,
+  "preview": false,
+  "issuedAt": "2026-12-16T00:00:00Z",
+  "display": {
+    "message": "订阅执行遇到异常"
+  }
+}

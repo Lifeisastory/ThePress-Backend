@@ -1,0 +1,23 @@
+{
+  "name": "城市早报",
+  "prompt": "整理图书馆开放安排",
+  "sources": {
+    "mode": "SELECTED",
+    "sourceIds": [
+      "city"
+    ]
+  },
+  "schedule": {
+    "frequency": "DAILY",
+    "time": "08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  "modelChoice": {
+    "mode": "FOLLOW_DEFAULT"
+  },
+  "detail": "STANDARD",
+  "subscriptionId": "sub_1",
+  "createdAt": "2026-12-16T00:00:00Z",
+  "nextScheduledAt": "2026-12-17T00:00:00Z",
+  "lookbackSeconds": 86400
+}

@@ -1,0 +1,218 @@
+/me/notification-preferences:
+  get:
+    tags:
+    - BC06-通知
+    operationId: getNotificationPreferences
+    summary: 读取账号通知偏好
+    description: 读取账号通知偏好。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC06-QRY01
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/notification.yaml#/NotificationPreferences
+            examples:
+              preferences:
+                externalValue: ../examples/notification/preferences.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  patch:
+    tags:
+    - BC06-通知
+    operationId: updateNotificationPreferences
+    summary: 独立更新通知开关
+    description: 独立更新通知开关。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC06-CMD01
+    x-recovery: 以 getNotificationPreferences 核对当前值，不重放已过时的开关修改。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/notification.yaml#/NotificationPatch
+          examples:
+            disable-preview:
+              externalValue: ../examples/notification/disable-preview.json
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/notification-device:
+  get:
+    tags:
+    - BC06-通知
+    operationId: getDeviceStatus
+    summary: 读取当前登录实例接收状态
+    description: 读取当前登录实例接收状态。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC06-QRY02
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/notification.yaml#/DeviceStatus
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  put:
+    tags:
+    - BC06-通知
+    operationId: registerDevice
+    summary: 登记或更新当前实例
+    description: 从会话确定实例。已登记的同一会话更新须匹配 previousVersion。新会话可替换原关联。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC06-CMD02
+    x-recovery: 读取 getDeviceStatus，按当前会话及最新关联版本更新，不重放旧凭据。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/notification.yaml#/DeviceRegistration
+          examples:
+            registration:
+              externalValue: ../examples/notification/registration.json
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/notification.yaml#/DeviceStatus
+            examples:
+              device:
+                externalValue: ../examples/notification/device.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC06-通知
+    operationId: deactivateDevice
+    summary: 按原关联版本停用当前实例
+    description: 按原关联版本停用当前实例。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC06-CMD03
+    x-recovery: 查询 getDeviceStatus，过时版本不能停用新的关联。
+    parameters:
+    - name: X-Association-Version
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Version
+      description: 只允许匹配当前会话的原版本。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        description: 状态、版本或标识冲突。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - VERSION_CONFLICT
+                    - STATE_CONFLICT
+            examples:
+              notification-stale:
+                externalValue: ../examples/notification/stale.json
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503

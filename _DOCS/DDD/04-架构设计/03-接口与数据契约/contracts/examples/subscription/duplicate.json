@@ -1,0 +1,9 @@
+{
+  "code": "TEMPLATE_ALREADY_SUBSCRIBED",
+  "message": "该模板已有有效订阅",
+  "traceId": "tr_duplicate",
+  "retryable": false,
+  "details": {
+    "subscriptionId": "sub_2"
+  }
+}

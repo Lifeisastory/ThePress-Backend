@@ -1,0 +1,811 @@
+AnswerStyle:
+  type: object
+  additionalProperties: false
+  properties:
+    preset:
+      type: string
+      enum:
+      - CONCISE
+      - STANDARD
+      - DETAILED
+    instructions:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - preset
+AssistantPreferences:
+  type: object
+  additionalProperties: false
+  properties:
+    topics:
+      anyOf:
+      - type: array
+        items:
+          $ref: ../schemas/common.yaml#/Text
+      - type: 'null'
+    defaultSources:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/SourceScope
+      - type: 'null'
+    defaultDetail:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Detail
+      - type: 'null'
+    answerStyle:
+      anyOf:
+      - $ref: ../schemas/agent.yaml#/AnswerStyle
+      - type: 'null'
+  required:
+  - topics
+  - defaultSources
+  - defaultDetail
+  - answerStyle
+  description: null 表示跟随系统设置。
+AssistantPatch:
+  type: object
+  additionalProperties: false
+  properties:
+    topics:
+      anyOf:
+      - type: array
+        items:
+          $ref: ../schemas/common.yaml#/Text
+      - type: 'null'
+    defaultSources:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/SourceScope
+      - type: 'null'
+    defaultDetail:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Detail
+      - type: 'null'
+    answerStyle:
+      anyOf:
+      - $ref: ../schemas/agent.yaml#/AnswerStyle
+      - type: 'null'
+  minProperties: 1
+Memory:
+  type: object
+  additionalProperties: false
+  properties:
+    memoryId:
+      $ref: ../schemas/common.yaml#/Id
+    text:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - memoryId
+  - text
+MemoryInput:
+  type: object
+  additionalProperties: false
+  properties:
+    text:
+      $ref: ../schemas/common.yaml#/Text
+    confirmed:
+      $ref: ../schemas/common.yaml#/Confirmed
+  required:
+  - text
+  - confirmed
+Memories:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Memory
+    nextCursor:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - items
+  - nextCursor
+Range:
+  type: object
+  additionalProperties: false
+  properties:
+    start:
+      $ref: ../schemas/common.yaml#/Instant
+    end:
+      $ref: ../schemas/common.yaml#/Instant
+  required:
+  - start
+  - end
+DigestRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    requestId:
+      $ref: ../schemas/common.yaml#/Id
+    prompt:
+      $ref: ../schemas/common.yaml#/Text
+    sources:
+      $ref: ../schemas/common.yaml#/SourceScope
+    range:
+      $ref: ../schemas/agent.yaml#/Range
+    detail:
+      $ref: ../schemas/common.yaml#/Detail
+  required:
+  - requestId
+  - prompt
+DigestRequirements:
+  type: object
+  additionalProperties: false
+  properties:
+    prompt:
+      $ref: ../schemas/common.yaml#/Text
+    sources:
+      $ref: ../schemas/common.yaml#/SourceScope
+    range:
+      $ref: ../schemas/agent.yaml#/Range
+    detail:
+      $ref: ../schemas/common.yaml#/Detail
+  required:
+  - prompt
+  - sources
+  - range
+  - detail
+Coverage:
+  type: object
+  additionalProperties: false
+  properties:
+    coveredSourceIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+    gaps:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        properties:
+          sourceId:
+            $ref: ../schemas/common.yaml#/Id
+          reason:
+            $ref: ../schemas/common.yaml#/Text
+        required:
+        - sourceId
+        - reason
+      minItems: 0
+  required:
+  - coveredSourceIds
+  - gaps
+Reference:
+  type: object
+  additionalProperties: false
+  properties:
+    referenceId:
+      $ref: ../schemas/common.yaml#/Id
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+    sourceName:
+      $ref: ../schemas/common.yaml#/Text
+    title:
+      $ref: ../schemas/common.yaml#/Text
+    url:
+      $ref: ../schemas/common.yaml#/Url
+    collectedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    publishedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    material:
+      type: string
+      enum:
+      - TITLE
+      - SUMMARY
+      - FULL_TEXT
+    excerpt:
+      $ref: ../schemas/common.yaml#/Text
+    itemId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - referenceId
+  - sourceId
+  - sourceName
+  - title
+  - url
+  - collectedAt
+  - material
+  - excerpt
+  description: 执行时保存的证据片段，原条目失效后仍可读。
+References:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Reference
+  required:
+  - items
+DigestSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    digestId:
+      $ref: ../schemas/common.yaml#/Id
+    title:
+      $ref: ../schemas/common.yaml#/Text
+    summary:
+      $ref: ../schemas/common.yaml#/Text
+    createdAt:
+      $ref: ../schemas/common.yaml#/Instant
+    origin:
+      type: string
+      enum:
+      - CONVERSATION
+      - QUICK
+      - SUBSCRIPTION
+  required:
+  - digestId
+  - title
+  - createdAt
+  - origin
+DigestPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/DigestSummary
+    nextCursor:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - items
+  - nextCursor
+Digest:
+  type: object
+  additionalProperties: false
+  properties:
+    digestId:
+      $ref: ../schemas/common.yaml#/Id
+    title:
+      $ref: ../schemas/common.yaml#/Text
+    summary:
+      $ref: ../schemas/common.yaml#/Text
+    createdAt:
+      $ref: ../schemas/common.yaml#/Instant
+    origin:
+      type: string
+      enum:
+      - CONVERSATION
+      - QUICK
+      - SUBSCRIPTION
+    content:
+      $ref: ../schemas/common.yaml#/Text
+    requirements:
+      $ref: ../schemas/agent.yaml#/DigestRequirements
+    coverage:
+      $ref: ../schemas/agent.yaml#/Coverage
+    references:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Reference
+  required:
+  - digestId
+  - title
+  - createdAt
+  - origin
+  - content
+  - requirements
+  - coverage
+  - references
+FirstQuestion:
+  type: object
+  additionalProperties: false
+  properties:
+    requestId:
+      $ref: ../schemas/common.yaml#/Id
+    question:
+      $ref: ../schemas/common.yaml#/Text
+    itemIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+      minItems: 1
+      uniqueItems: true
+    modelChoice:
+      $ref: ../schemas/common.yaml#/ModelChoice
+  required:
+  - requestId
+  - question
+FollowUp:
+  type: object
+  additionalProperties: false
+  properties:
+    requestId:
+      $ref: ../schemas/common.yaml#/Id
+    question:
+      $ref: ../schemas/common.yaml#/Text
+    itemIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+      minItems: 1
+      uniqueItems: true
+  required:
+  - requestId
+  - question
+Regeneration:
+  type: object
+  additionalProperties: false
+  properties:
+    requestId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - requestId
+VersionSelection:
+  type: object
+  additionalProperties: false
+  properties:
+    answerId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - answerId
+ConversationTitle:
+  type: object
+  additionalProperties: false
+  properties:
+    title:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - title
+AcceptedTurn:
+  type: object
+  additionalProperties: false
+  properties:
+    requestId:
+      $ref: ../schemas/common.yaml#/Id
+    runId:
+      $ref: ../schemas/common.yaml#/Id
+    conversationId:
+      $ref: ../schemas/common.yaml#/Id
+    turnId:
+      $ref: ../schemas/common.yaml#/Id
+    answerId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - requestId
+  - runId
+  - conversationId
+  - turnId
+  - answerId
+AcceptedDigest:
+  type: object
+  additionalProperties: false
+  properties:
+    requestId:
+      $ref: ../schemas/common.yaml#/Id
+    runId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - requestId
+  - runId
+RunStatus:
+  type: string
+  enum:
+  - PENDING
+  - RUNNING
+  - COMPLETED
+  - FAILED
+  - STOPPED
+  - LIMIT_EXCEEDED
+Step:
+  type: object
+  additionalProperties: false
+  properties:
+    stepId:
+      $ref: ../schemas/common.yaml#/Id
+    label:
+      $ref: ../schemas/common.yaml#/Text
+    status:
+      type: string
+      enum:
+      - RUNNING
+      - COMPLETED
+      - FAILED
+      - STOPPED
+    resultSummary:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - stepId
+  - label
+  - status
+ActualModel:
+  type: object
+  additionalProperties: false
+  properties:
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - providerId
+  - modelId
+  - name
+RunReason:
+  type: object
+  additionalProperties: false
+  properties:
+    code:
+      type: string
+      enum:
+      - MODEL_CONFIGURATION_INVALID
+      - CALL_FAILED
+      - TOOL_FAILED
+      - STORAGE_FAILED
+      - LIMIT_EXCEEDED
+      - USER_STOPPED
+      - SYSTEM_QUOTA_EXHAUSTED
+      - QUOTA_RESERVED
+      - INSUFFICIENT_MATERIAL
+      - INTERRUPTED
+    message:
+      $ref: ../schemas/common.yaml#/Text
+    modelReason:
+      $ref: ../schemas/model.yaml#/ModelFailure
+    quotaDate:
+      $ref: ../schemas/common.yaml#/Date
+  required:
+  - code
+  - message
+Run:
+  type: object
+  additionalProperties: false
+  properties:
+    runId:
+      $ref: ../schemas/common.yaml#/Id
+    status:
+      $ref: ../schemas/agent.yaml#/RunStatus
+    progressVersion:
+      type: integer
+      minimum: 0
+    steps:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Step
+    output:
+      type: string
+    references:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Reference
+    model:
+      $ref: ../schemas/agent.yaml#/ActualModel
+    reason:
+      $ref: ../schemas/agent.yaml#/RunReason
+    actionIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+    digestId:
+      $ref: ../schemas/common.yaml#/Id
+    coverage:
+      $ref: ../schemas/agent.yaml#/Coverage
+  required:
+  - runId
+  - status
+  - progressVersion
+  - steps
+  - output
+  - references
+  - actionIds
+  if:
+    properties:
+      status:
+        type: string
+        enum:
+        - FAILED
+        - STOPPED
+        - LIMIT_EXCEEDED
+  then:
+    required:
+    - reason
+  else:
+    not:
+      required:
+      - reason
+  description: output 是当前已保存的完整可见前缀，初值为空字符串。
+Answer:
+  type: object
+  additionalProperties: false
+  properties:
+    runId:
+      $ref: ../schemas/common.yaml#/Id
+    status:
+      $ref: ../schemas/agent.yaml#/RunStatus
+    progressVersion:
+      type: integer
+      minimum: 0
+    steps:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Step
+    output:
+      type: string
+    references:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Reference
+    model:
+      $ref: ../schemas/agent.yaml#/ActualModel
+    reason:
+      $ref: ../schemas/agent.yaml#/RunReason
+    actionIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+    digestId:
+      $ref: ../schemas/common.yaml#/Id
+    coverage:
+      $ref: ../schemas/agent.yaml#/Coverage
+    answerId:
+      $ref: ../schemas/common.yaml#/Id
+    turnId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - runId
+  - status
+  - progressVersion
+  - steps
+  - output
+  - references
+  - actionIds
+  - answerId
+  - turnId
+  if:
+    properties:
+      status:
+        type: string
+        enum:
+        - FAILED
+        - STOPPED
+        - LIMIT_EXCEEDED
+  then:
+    required:
+    - reason
+  else:
+    not:
+      required:
+      - reason
+  description: 仅实际调用过才有 model。
+Turn:
+  type: object
+  additionalProperties: false
+  properties:
+    turnId:
+      $ref: ../schemas/common.yaml#/Id
+    question:
+      $ref: ../schemas/common.yaml#/Text
+    selectedAnswerId:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+    answers:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Answer
+  required:
+  - turnId
+  - question
+  - selectedAnswerId
+  - answers
+ConversationSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    conversationId:
+      $ref: ../schemas/common.yaml#/Id
+    title:
+      $ref: ../schemas/common.yaml#/Text
+    updatedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    activeRunId:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - conversationId
+  - title
+  - updatedAt
+  - activeRunId
+ConversationPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/ConversationSummary
+    nextCursor:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - items
+  - nextCursor
+Conversation:
+  type: object
+  additionalProperties: false
+  properties:
+    conversationId:
+      $ref: ../schemas/common.yaml#/Id
+    title:
+      $ref: ../schemas/common.yaml#/Text
+    updatedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    activeRunId:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+    modelChoice:
+      $ref: ../schemas/common.yaml#/ModelChoice
+    turns:
+      type: array
+      items:
+        $ref: ../schemas/agent.yaml#/Turn
+  required:
+  - conversationId
+  - title
+  - updatedAt
+  - activeRunId
+  - modelChoice
+  - turns
+ActionRevision:
+  type: object
+  additionalProperties: false
+  properties:
+    version:
+      $ref: ../schemas/common.yaml#/Version
+    instruction:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - version
+  - instruction
+ActionVersion:
+  type: object
+  additionalProperties: false
+  properties:
+    version:
+      $ref: ../schemas/common.yaml#/Version
+  required:
+  - version
+ActionConfirmation:
+  type: object
+  additionalProperties: false
+  properties:
+    version:
+      $ref: ../schemas/common.yaml#/Version
+    confirmed:
+      $ref: ../schemas/common.yaml#/Confirmed
+  required:
+  - version
+  - confirmed
+ActionKind:
+  type: string
+  enum:
+  - SET_SOURCE_ORDER
+  - SET_SOURCE_ENABLED
+  - CREATE_SUBSCRIPTION
+  - CANCEL_SUBSCRIPTION
+  - SET_DEFAULT_MODEL
+  - CLEAR_DEFAULT_MODEL
+  - SET_NOTIFICATION_PREFERENCES
+  - DELETE_CONVERSATION
+  - DELETE_DIGEST
+  - CREATE_MEMORY
+  - UPDATE_MEMORY
+  - DELETE_MEMORY
+  - SET_ASSISTANT_PREFERENCES
+ActionCard:
+  type: object
+  additionalProperties: false
+  properties:
+    actionId:
+      $ref: ../schemas/common.yaml#/Id
+    version:
+      $ref: ../schemas/common.yaml#/Version
+    kind:
+      $ref: ../schemas/agent.yaml#/ActionKind
+    target:
+      $ref: ../schemas/common.yaml#/Text
+    change:
+      $ref: ../schemas/common.yaml#/Text
+    impact:
+      $ref: ../schemas/common.yaml#/Text
+    proposedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    expiresAt:
+      $ref: ../schemas/common.yaml#/Instant
+    status:
+      type: string
+      enum:
+      - PENDING
+      - CANCELED
+      - EXPIRED
+      - CONFIRMED
+      - VERIFYING
+      - SUCCEEDED
+      - REJECTED
+  required:
+  - actionId
+  - version
+  - kind
+  - target
+  - change
+  - impact
+  - proposedAt
+  - expiresAt
+  - status
+  description: 展示原目标、确认内容和影响。授权仅引用已保存版本。
+ConfirmedOutcome:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      actionId:
+        $ref: ../schemas/common.yaml#/Id
+      status:
+        type: string
+        const: REJECTED
+      reason:
+        $ref: ../schemas/common.yaml#/Text
+    required:
+    - actionId
+    - status
+    - reason
+  - type: object
+    additionalProperties: false
+    properties:
+      actionId:
+        $ref: ../schemas/common.yaml#/Id
+      status:
+        type: string
+        const: SUCCEEDED
+      summary:
+        $ref: ../schemas/common.yaml#/Text
+      resourceId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - actionId
+    - status
+    - summary
+PendingOutcome:
+  type: object
+  additionalProperties: false
+  properties:
+    actionId:
+      $ref: ../schemas/common.yaml#/Id
+    status:
+      type: string
+      enum:
+      - CONFIRMED
+      - VERIFYING
+  required:
+  - actionId
+  - status
+ActionResult:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      actionId:
+        $ref: ../schemas/common.yaml#/Id
+      status:
+        type: string
+        enum:
+        - PENDING
+        - CANCELED
+        - EXPIRED
+        - UNKNOWN
+        - NOT_ACCEPTED
+    required:
+    - actionId
+    - status
+  - $ref: ../schemas/agent.yaml#/PendingOutcome
+  - $ref: ../schemas/agent.yaml#/ConfirmedOutcome

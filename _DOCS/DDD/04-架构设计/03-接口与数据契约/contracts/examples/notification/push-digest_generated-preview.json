@@ -1,0 +1,13 @@
+{
+  "type": "DIGEST_GENERATED",
+  "notificationId": "n_2",
+  "version": 1,
+  "preview": true,
+  "issuedAt": "2026-12-16T00:00:00Z",
+  "digestId": "digest_1",
+  "expiresAt": "2026-12-17T00:00:00Z",
+  "display": {
+    "title": "城市早报",
+    "summary": "市图书馆延长开放时间。"
+  }
+}

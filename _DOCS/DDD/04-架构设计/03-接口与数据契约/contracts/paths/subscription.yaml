@@ -1,0 +1,327 @@
+/subscription-templates:
+  get:
+    tags:
+    - BC03-简报订阅
+    operationId: listTemplates
+    summary: 查询当前预设模板
+    description: 查询当前预设模板。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC03-QRY01
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subscription.yaml#/Templates
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/subscriptions:
+  get:
+    tags:
+    - BC03-简报订阅
+    operationId: listSubscriptions
+    summary: 列出本人有效订阅
+    description: 列出本人有效订阅。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC03-QRY02
+    parameters:
+    - name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 原筛选条件下上一页的 nextCursor。
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subscription.yaml#/Subscriptions
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC03-简报订阅
+    operationId: createSubscription
+    summary: 确认创建订阅
+    description: 成功返回原创建回执，模板冲突通过 details.subscriptionId 标明已有订阅。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC03-CMD01
+    x-recovery: 按 actionId 查询 getSubscriptionResult。未知时只核实，重复交付同一操作只返回原结论。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/subscription.yaml#/SubscriptionInput
+          examples:
+            create:
+              externalValue: ../examples/subscription/create.json
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subscription.yaml#/SubscriptionReceipt
+            examples:
+              receipt:
+                externalValue: ../examples/subscription/receipt.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        description: 状态、版本或标识冲突。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - TEMPLATE_ALREADY_SUBSCRIBED
+                    - ACTION_CONFLICT
+                    - STATE_CONFLICT
+            examples:
+              subscription-duplicate:
+                externalValue: ../examples/subscription/duplicate.json
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        description: 服务暂不可用或结果待核实。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          Retry-After:
+            schema:
+              type: integer
+              minimum: 0
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - DEPENDENCY_UNAVAILABLE
+                    - SEARCH_UNAVAILABLE
+                    - IMPACT_UNAVAILABLE
+                    - QUOTA_RESERVED
+                    - PROVIDER_UNAVAILABLE
+                    - OUTCOME_UNKNOWN
+            examples:
+              common-unknown:
+                externalValue: ../examples/common/unknown.json
+/subscriptions/{subscriptionId}:
+  get:
+    tags:
+    - BC03-简报订阅
+    operationId: getSubscription
+    summary: 查询有效订阅详情
+    description: 查询有效订阅详情。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC03-QRY03
+    parameters:
+    - name: subscriptionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subscription.yaml#/Subscription
+            examples:
+              subscription:
+                externalValue: ../examples/subscription/subscription.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC03-简报订阅
+    operationId: cancelSubscription
+    summary: 确认取消订阅
+    description: 确认取消订阅。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC03-CMD02
+    x-recovery: 按 actionId 查询 getSubscriptionResult。未知时只核实，重复交付同一操作只返回原结论。
+    parameters:
+    - name: subscriptionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    - name: X-Action-Id
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 本次取消操作标识。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subscription.yaml#/SubscriptionReceipt
+            examples:
+              canceled:
+                externalValue: ../examples/subscription/canceled.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/subscription-actions/{actionId}:
+  get:
+    tags:
+    - BC03-简报订阅
+    operationId: getSubscriptionResult
+    summary: 核实本人创建或取消操作
+    description: 应用层按当前账号限定为本人直接操作的原结果，未知不等于未受理。不得传入目标账号。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC03-QRY05
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subscription.yaml#/SubscriptionResult
+            examples:
+              replay:
+                externalValue: ../examples/subscription/replay.json
+              unknown:
+                externalValue: ../examples/subscription/unknown.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503

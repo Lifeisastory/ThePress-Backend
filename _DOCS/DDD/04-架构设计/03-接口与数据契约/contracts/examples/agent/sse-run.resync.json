@@ -1,0 +1,8 @@
+{
+  "type": "run.resync",
+  "runId": "run_11",
+  "occurredAt": "2026-12-16T00:00:11Z",
+  "payload": {
+    "currentVersion": 7
+  }
+}

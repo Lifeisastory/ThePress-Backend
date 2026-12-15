@@ -1,0 +1,19 @@
+{
+  "type": "reference.added",
+  "runId": "run_1",
+  "occurredAt": "2026-12-16T00:00:04Z",
+  "payload": {
+    "reference": {
+      "referenceId": "ref_1",
+      "sourceId": "city",
+      "sourceName": "城市新闻",
+      "title": "城市图书馆延长开放时间",
+      "url": "https://news.example.org/library",
+      "collectedAt": "2026-12-16T00:00:00Z",
+      "material": "FULL_TEXT",
+      "excerpt": "市图书馆周五将开放至晚上九点。",
+      "itemId": "article_31"
+    }
+  },
+  "sequence": 4
+}

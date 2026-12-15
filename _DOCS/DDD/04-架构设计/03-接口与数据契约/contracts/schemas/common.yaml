@@ -1,0 +1,175 @@
+Id:
+  type: string
+  minLength: 1
+  pattern: ^\S+$
+  description: 不透明标识，传入路径时编码为一个路径段。
+Text:
+  type: string
+  minLength: 1
+  pattern: \S
+  description: 至少含一个非空白字符。
+Instant:
+  type: string
+  format: date-time
+  pattern: Z$
+  description: UTC 时间点。
+Date:
+  type: string
+  format: date
+  description: 北京时间自然日。
+Url:
+  type: string
+  minLength: 1
+  format: uri
+Version:
+  type: integer
+  minimum: 1
+  description: 对象的正整数版本。
+Confirmed:
+  type: boolean
+  const: true
+  description: 只接受显式确认。
+Detail:
+  type: string
+  enum:
+  - BRIEF
+  - STANDARD
+  - DETAILED
+SourceScope:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: ALL
+    required:
+    - mode
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: SELECTED
+      sourceIds:
+        type: array
+        items:
+          $ref: ../schemas/common.yaml#/Id
+        minItems: 1
+        uniqueItems: true
+    required:
+    - mode
+    - sourceIds
+ModelChoice:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: FOLLOW_DEFAULT
+    required:
+    - mode
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: SPECIFIED
+      configurationId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - mode
+    - configurationId
+ValidationIssue:
+  type: object
+  additionalProperties: false
+  properties:
+    field:
+      $ref: ../schemas/common.yaml#/Text
+    reason:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - field
+  - reason
+ErrorDetails:
+  type: object
+  additionalProperties: false
+  properties:
+    violations:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/ValidationIssue
+    configurationId:
+      $ref: ../schemas/common.yaml#/Id
+    reason:
+      $ref: ../schemas/common.yaml#/Text
+    currentVersion:
+      $ref: ../schemas/common.yaml#/Version
+    subscriptionId:
+      $ref: ../schemas/common.yaml#/Id
+    quotaDate:
+      $ref: ../schemas/common.yaml#/Date
+    retryAfterSeconds:
+      type: integer
+      minimum: 0
+    outcome:
+      type: string
+      enum:
+      - UNKNOWN
+      - NOT_ACCEPTED
+  description: 只返回对应错误所需的安全字段。
+ApiError:
+  type: object
+  additionalProperties: false
+  properties:
+    code:
+      type: string
+      enum:
+      - INVALID_REQUEST
+      - INVALID_CURSOR
+      - SESSION_REQUIRED
+      - SESSION_INVALID
+      - INVALID_CREDENTIALS
+      - FORBIDDEN
+      - RESOURCE_UNAVAILABLE
+      - STATE_CONFLICT
+      - VERSION_CONFLICT
+      - REQUEST_CONFLICT
+      - ACTION_CONFLICT
+      - CURSOR_INVALIDATED
+      - RUN_BUSY
+      - TEMPLATE_ALREADY_SUBSCRIBED
+      - IMPACT_CHANGED
+      - ENDPOINT_CHANGED
+      - EMAIL_UNAVAILABLE
+      - NEWS_ITEM_GONE
+      - ACTION_EXPIRED
+      - RULE_VIOLATION
+      - INVALID_VERIFICATION_CODE
+      - PASSWORD_REJECTED
+      - MODEL_CONFIGURATION_INVALID
+      - CAPABILITY_UNSUPPORTED
+      - CREDENTIAL_UNAVAILABLE
+      - RATE_LIMITED
+      - SYSTEM_QUOTA_EXHAUSTED
+      - INTERNAL_ERROR
+      - DEPENDENCY_UNAVAILABLE
+      - SEARCH_UNAVAILABLE
+      - IMPACT_UNAVAILABLE
+      - QUOTA_RESERVED
+      - PROVIDER_UNAVAILABLE
+      - OUTCOME_UNKNOWN
+    message:
+      $ref: ../schemas/common.yaml#/Text
+    traceId:
+      $ref: ../schemas/common.yaml#/Id
+    retryable:
+      type: boolean
+    details:
+      $ref: ../schemas/common.yaml#/ErrorDetails
+  required:
+  - code
+  - message
+  - traceId
+  - retryable

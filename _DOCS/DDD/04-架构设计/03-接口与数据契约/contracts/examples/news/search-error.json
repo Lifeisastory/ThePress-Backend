@@ -1,0 +1,6 @@
+{
+  "code": "SEARCH_UNAVAILABLE",
+  "message": "暂时无法完成检索",
+  "traceId": "tr_search-error",
+  "retryable": true
+}

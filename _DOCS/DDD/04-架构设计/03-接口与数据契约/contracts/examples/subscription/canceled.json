@@ -1,0 +1,6 @@
+{
+  "actionId": "cancel_1",
+  "subscriptionId": "sub_1",
+  "operation": "CANCEL",
+  "effectiveAt": "2026-12-16T01:00:00Z"
+}

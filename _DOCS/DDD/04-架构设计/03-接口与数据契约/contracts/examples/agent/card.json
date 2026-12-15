@@ -1,0 +1,11 @@
+{
+  "actionId": "act_1",
+  "version": 2,
+  "kind": "SET_SOURCE_ENABLED",
+  "target": "城市新闻",
+  "change": "停用首页展示",
+  "impact": "仍可检索历史资讯",
+  "proposedAt": "2026-12-16T00:00:00Z",
+  "expiresAt": "2026-12-17T00:00:00Z",
+  "status": "PENDING"
+}

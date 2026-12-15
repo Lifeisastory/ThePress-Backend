@@ -1,0 +1,9 @@
+{
+  "type": "digest.created",
+  "runId": "run_7",
+  "occurredAt": "2026-12-16T00:00:07Z",
+  "payload": {
+    "digestId": "digest_1"
+  },
+  "sequence": 7
+}

@@ -1,0 +1,12 @@
+{
+  "targetId": "key_1",
+  "impactToken": "impact_1",
+  "configurationIds": [
+    "cfg_1"
+  ],
+  "defaultAffected": true,
+  "inFlightRisk": true,
+  "subscriptionIds": [
+    "sub_1"
+  ]
+}

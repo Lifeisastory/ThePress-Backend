@@ -1,0 +1,14 @@
+{
+  "runId": "run_2",
+  "progressVersion": 2,
+  "status": "FAILED",
+  "steps": [],
+  "references": [],
+  "output": "",
+  "actionIds": [],
+  "reason": {
+    "code": "SYSTEM_QUOTA_EXHAUSTED",
+    "message": "当日系统模型额度已耗尽",
+    "quotaDate": "2026-12-16"
+  }
+}

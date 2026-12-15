@@ -1,0 +1,10 @@
+{
+  "code": "MODEL_CONFIGURATION_INVALID",
+  "message": "配置已失效",
+  "traceId": "tr_invalid",
+  "retryable": false,
+  "details": {
+    "configurationId": "cfg_1",
+    "reason": "CREDENTIAL_REMOVED"
+  }
+}

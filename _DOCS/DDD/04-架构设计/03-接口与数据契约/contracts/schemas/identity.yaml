@@ -1,0 +1,179 @@
+Email:
+  type: string
+  minLength: 1
+  format: email
+  description: 按邮箱规范化规则校验，比较前去除首尾空格并忽略大小写，保留别名。
+NewPassword:
+  type: string
+  minLength: 15
+  maxLength: 128
+  writeOnly: true
+  description: 拒绝常见弱密码，改密与重置须不同于原密码。
+VerificationCode:
+  type: string
+  pattern: ^[0-9]{6}$
+  writeOnly: true
+Nickname:
+  type: string
+  minLength: 1
+  maxLength: 32
+CodeRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      $ref: ../schemas/identity.yaml#/Email
+    purpose:
+      type: string
+      enum:
+      - REGISTER
+      - PASSWORD_RESET
+  required:
+  - email
+  - purpose
+CodeReceipt:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      type: string
+      const: RECEIVED
+  required:
+  - status
+  description: 仅说明已处理请求，不说明账号存在性或实际送达。
+Registration:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      $ref: ../schemas/identity.yaml#/Email
+    code:
+      $ref: ../schemas/identity.yaml#/VerificationCode
+    password:
+      $ref: ../schemas/identity.yaml#/NewPassword
+    nickname:
+      $ref: ../schemas/identity.yaml#/Nickname
+  required:
+  - email
+  - code
+  - password
+AccountCreated:
+  type: object
+  additionalProperties: false
+  properties:
+    accountId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - accountId
+Login:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      $ref: ../schemas/identity.yaml#/Email
+    password:
+      type: string
+      minLength: 1
+      writeOnly: true
+    instanceId:
+      type: string
+      minLength: 1
+      format: uuid
+  required:
+  - email
+  - password
+  - instanceId
+Identity:
+  type: object
+  additionalProperties: false
+  properties:
+    accountId:
+      $ref: ../schemas/common.yaml#/Id
+    role:
+      type: string
+      enum:
+      - USER
+      - ADMIN
+  required:
+  - accountId
+  - role
+Session:
+  type: object
+  additionalProperties: false
+  properties:
+    identity:
+      $ref: ../schemas/identity.yaml#/Identity
+    tokenType:
+      const: Bearer
+    accessToken:
+      type: string
+      minLength: 1
+      readOnly: true
+    loggedInAt:
+      $ref: ../schemas/common.yaml#/Instant
+    idleExpiresAt:
+      $ref: ../schemas/common.yaml#/Instant
+    absoluteExpiresAt:
+      $ref: ../schemas/common.yaml#/Instant
+  required:
+  - identity
+  - tokenType
+  - accessToken
+  - loggedInAt
+  - idleExpiresAt
+  - absoluteExpiresAt
+  description: 仅登录响应交付令牌。两个期限以较早者为准。
+Profile:
+  type: object
+  additionalProperties: false
+  properties:
+    identity:
+      $ref: ../schemas/identity.yaml#/Identity
+    nickname:
+      $ref: ../schemas/identity.yaml#/Nickname
+    avatarId:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - identity
+  - nickname
+  - avatarId
+ProfilePatch:
+  type: object
+  additionalProperties: false
+  properties:
+    nickname:
+      $ref: ../schemas/identity.yaml#/Nickname
+    avatarId:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  minProperties: 1
+PasswordChange:
+  type: object
+  additionalProperties: false
+  properties:
+    currentPassword:
+      type: string
+      minLength: 1
+      writeOnly: true
+    newPassword:
+      $ref: ../schemas/identity.yaml#/NewPassword
+  required:
+  - currentPassword
+  - newPassword
+PasswordReset:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      $ref: ../schemas/identity.yaml#/Email
+    code:
+      $ref: ../schemas/identity.yaml#/VerificationCode
+    newPassword:
+      $ref: ../schemas/identity.yaml#/NewPassword
+  required:
+  - email
+  - code
+  - newPassword

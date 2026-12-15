@@ -1,0 +1,11 @@
+{
+  "type": "NO_RELEVANT_NEWS",
+  "notificationId": "n_3",
+  "version": 1,
+  "preview": false,
+  "issuedAt": "2026-12-16T00:00:00Z",
+  "expiresAt": "2026-12-17T00:00:00Z",
+  "display": {
+    "message": "本期分析已完成"
+  }
+}

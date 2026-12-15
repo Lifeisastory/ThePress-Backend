@@ -1,0 +1,2205 @@
+/models:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getModelCatalog
+    summary: 查询个人可选择的供应商和模型
+    description: 仅返回可见目录和个人授权所需的公开端点信息。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY01
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/ModelCatalog
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/model-configurations:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: listSelectableModels
+    summary: 按用途筛选可选配置
+    description: 仅返回对本人开放且符合能力的配置，不预占额度。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY03
+    parameters:
+    - name: capability
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+          enum:
+          - TEXT_GENERATION
+          - STREAMING
+          - TOOL_CALLING
+          - STRUCTURED_OUTPUT
+          - REASONING
+        minItems: 1
+        uniqueItems: true
+      description: 重复参数，所有指定能力均须满足。
+      style: form
+      explode: true
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/Choices
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/default-model:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getDefaultModel
+    summary: 查询个人默认选择及有效回退
+    description: 查询个人默认选择及有效回退。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY05
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/DefaultChoice
+            examples:
+              default-invalid:
+                externalValue: ../examples/model/default-invalid.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setDefaultModel
+    summary: 指定个人默认配置
+    description: 指定个人默认配置。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD17
+    x-recovery: 读取 getDefaultModel 后确认当前选择，不覆盖后续修改。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/ConfigurationRef
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        description: 未满足业务条件。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - RULE_VIOLATION
+                    - INVALID_VERIFICATION_CODE
+                    - PASSWORD_REJECTED
+                    - MODEL_CONFIGURATION_INVALID
+                    - CAPABILITY_UNSUPPORTED
+                    - CREDENTIAL_UNAVAILABLE
+            examples:
+              model-invalid:
+                externalValue: ../examples/model/invalid.json
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC04-模型管理
+    operationId: clearDefaultModel
+    summary: 主动清除个人默认选择
+    description: 主动清除个人默认选择。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD17
+    x-recovery: 读取 getDefaultModel 判断当前选择。失效目标也允许清除。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-quota:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getMyQuota
+    summary: 查询本人今日额度与使用情况
+    description: 查询本人今日额度与使用情况。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY07
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/QuotaUsage
+            examples:
+              quota:
+                externalValue: ../examples/model/quota.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/models:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getManagedModelCatalog
+    summary: 查看管理目录及启停状态
+    description: 查看管理目录及启停状态。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY01
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/ModelCatalog
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: registerModel
+    summary: 登记模型
+    description: 登记模型。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD05
+    x-recovery: 读取 getManagedModelCatalog 核实目标现状，创建请求不自动重放。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/ModelInput
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/CatalogModel
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/providers:
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: registerProvider
+    summary: 登记供应商
+    description: 登记供应商。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD01
+    x-recovery: 读取 getManagedModelCatalog 核实目标现状，创建请求不自动重放。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/ProviderInput
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/Provider
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/providers/{providerId}:
+  patch:
+    tags:
+    - BC04-模型管理
+    operationId: updateProvider
+    summary: 修改供应商
+    description: 服务地址实质变更使旧端点授权和绑定失效。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD02
+    x-recovery: 读取 getManagedModelCatalog 核实目标现状，创建请求不自动重放。
+    parameters:
+    - name: providerId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/ProviderPatch
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/providers/{providerId}/availability:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setProviderAvailability
+    summary: 启停供应商
+    description: 启停供应商。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD03
+    - BC04-CMD04
+    x-recovery: 读取 getManagedModelCatalog 核实目标现状，创建请求不自动重放。
+    parameters:
+    - name: providerId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/Enabled
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/models/{modelId}:
+  patch:
+    tags:
+    - BC04-模型管理
+    operationId: updateModel
+    summary: 修改模型
+    description: 更新展示名或整组能力，保留所属供应商。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD06
+    x-recovery: 读取 getManagedModelCatalog 核实目标现状，创建请求不自动重放。
+    parameters:
+    - name: modelId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/ModelPatch
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/models/{modelId}/availability:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setModelAvailability
+    summary: 启停模型
+    description: 启停模型。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD07
+    - BC04-CMD08
+    x-recovery: 读取 getManagedModelCatalog 核实目标现状，创建请求不自动重放。
+    parameters:
+    - name: modelId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/Enabled
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/default-model:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setSystemDefault
+    summary: 指定系统默认配置
+    description: 指定系统默认配置。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD12
+    x-recovery: 读取 listSystemConfigurations 核对系统默认，不自动覆盖后续选择。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/ConfigurationRef
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-quota:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setGlobalQuota
+    summary: 调整全局默认额度
+    description: 调整全局默认额度。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD13
+    x-recovery: 读取 getGlobalQuota 核对当前全局策略。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/QuotaPolicy
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getGlobalQuota
+    summary: 查询全局默认额度
+    description: 查询全局默认额度。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY07
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/QuotaPolicy
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/accounts/{accountId}/model-quota:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getAccountQuota
+    summary: 查询账号今日额度及用量
+    description: 查询账号今日额度及用量。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY07
+    parameters:
+    - name: accountId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/QuotaUsage
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setAccountQuota
+    summary: 单独设置账号额度
+    description: 单独设置账号额度。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD13
+    x-recovery: 读取 getAccountQuota 核对策略来源和上限。
+    parameters:
+    - name: accountId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/QuotaPolicy
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC04-模型管理
+    operationId: clearAccountQuota
+    summary: 恢复跟随全局额度
+    description: 恢复跟随全局额度。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD13
+    x-recovery: 读取 getAccountQuota 核对策略来源和上限。
+    parameters:
+    - name: accountId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-configurations:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: listPersonalConfigurations
+    summary: 查询个人配置及最近测试
+    description: 查询个人配置及最近测试。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY04
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/PersonalConfigurations
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: createPersonalConfiguration
+    summary: 创建个人配置
+    description: 创建个人配置。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD14
+    x-recovery: 查询 listPersonalConfigurations 验证现状，不能由同名记录推断原创建结果。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/PersonalConfigurationInput
+          examples:
+            personal-create:
+              externalValue: ../examples/model/personal-create.json
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/PersonalConfiguration
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-configurations/{configurationId}:
+  patch:
+    tags:
+    - BC04-模型管理
+    operationId: updatePersonalConfiguration
+    summary: 修改个人配置
+    description: 仅更新指定字段，模型及凭据须属于同一供应商，不替换原执行绑定。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD15
+    x-recovery: 查询 listPersonalConfigurations 验证现状，不能由同名记录推断原创建结果。
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/PersonalConfigPatch
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC04-模型管理
+    operationId: removePersonalConfiguration
+    summary: 确认移除个人配置
+    description: 核对权限及原目标，评估依据不再匹配时返回 409 IMPACT_CHANGED。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD16
+    x-recovery: 先查询目标现状。不得将旧确认用于变更后的对象。
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    - name: X-Impact-Token
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 同一身份和目标的影响评估依据。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-configurations/test:
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: testPersonalConfiguration
+    summary: 测试草稿或已有个人配置
+    description: 返回测试成功或失败，不能确定结果时返回 503。不会创建配置或启用配置。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD22
+    x-recovery: 可能已发送推理，禁止自动重试。已有配置可查看最近测试，草稿无历史查询。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/PersonalTest
+          examples:
+            test:
+              externalValue: ../examples/model/test.json
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/TestOutcome
+            examples:
+              test-result:
+                externalValue: ../examples/model/test-result.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-credentials:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: listPersonalCredentials
+    summary: 查看个人凭据及关联
+    description: 查看个人凭据及关联。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY08
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/CredentialList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: createPersonalCredential
+    summary: 添加个人凭据
+    description: 添加个人凭据。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD19
+    x-recovery: 读取 listPersonalCredentials 核对元数据，不自动再次提交密钥。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/PersonalKeyInput
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/CredentialInfo
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-credentials/{credentialId}/key:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: replacePersonalKey
+    summary: 更换个人密钥
+    description: 更换个人密钥。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD20
+    x-recovery: 不自动重发。无法核实时由所有者明确决定是否再次换密钥。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/KeyReplacement
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-credentials/{credentialId}:
+  patch:
+    tags:
+    - BC04-模型管理
+    operationId: renamePersonalCredential
+    summary: 修改个人凭据名称
+    description: 修改个人凭据名称。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD27
+    x-recovery: 读取 listPersonalCredentials 核对元数据，不自动再次提交密钥。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/Rename
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC04-模型管理
+    operationId: removePersonalCredential
+    summary: 确认移除个人凭据
+    description: 核对权限及原目标，评估依据不再匹配时返回 409 IMPACT_CHANGED。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD21
+    x-recovery: 先查询目标现状。不得将旧确认用于变更后的对象。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    - name: X-Impact-Token
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 同一身份和目标的影响评估依据。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-credentials/{credentialId}/endpoint-consent:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: authorizePersonalEndpoint
+    summary: 确认本人凭据的端点版本
+    description: 确认本人凭据的端点版本。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD28
+    x-recovery: 重新读取供应商端点及本人凭据，版本变化需重新授权。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/EndpointConsent
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-configurations/{configurationId}/availability:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setPersonalConfigurationAvailability
+    summary: 启停个人配置
+    description: 启停个人配置。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD11
+    - BC04-CMD26
+    x-recovery: 查询 listPersonalConfigurations 验证现状，不能由同名记录推断原创建结果。
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/Enabled
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-configurations/{configurationId}/removal-impact:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getPersonalConfigurationImpact
+    summary: 核对移除个人配置的影响
+    description: 只读评估，包含在途风险。未能核对影响时返回 503，不能确认。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-CMD16
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/PersonalImpact
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+    x-internal-dependencies:
+    - BC03-QRY04
+/me/model-credentials/{credentialId}/availability:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setPersonalCredentialAvailability
+    summary: 启停个人凭据
+    description: 启停个人凭据。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD23
+    - BC04-CMD24
+    x-recovery: 读取 listPersonalCredentials 核对元数据，不自动再次提交密钥。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/Enabled
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/model-credentials/{credentialId}/removal-impact:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getPersonalCredentialImpact
+    summary: 核对移除个人凭据的影响
+    description: 只读评估，包含在途风险。未能核对影响时返回 503，不能确认。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC04-CMD21
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/PersonalImpact
+            examples:
+              impact:
+                externalValue: ../examples/model/impact.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        description: 服务暂不可用或结果待核实。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          Retry-After:
+            schema:
+              type: integer
+              minimum: 0
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - IMPACT_UNAVAILABLE
+                    - DEPENDENCY_UNAVAILABLE
+            examples:
+              model-impact-unavailable:
+                externalValue: ../examples/model/impact-unavailable.json
+    x-internal-dependencies:
+    - BC03-QRY04
+/admin/model-configurations:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: listSystemConfigurations
+    summary: 查询系统配置及最近测试
+    description: 查询系统配置及最近测试。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY02
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/SystemConfigurations
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: createSystemConfiguration
+    summary: 创建系统配置
+    description: 创建系统配置。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD09
+    x-recovery: 查询 listSystemConfigurations 验证现状，不能由同名记录推断原创建结果。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/SystemConfigurationInput
+          examples:
+            allowlist:
+              externalValue: ../examples/model/allowlist.json
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/SystemConfiguration
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-configurations/{configurationId}:
+  patch:
+    tags:
+    - BC04-模型管理
+    operationId: updateSystemConfiguration
+    summary: 修改系统配置
+    description: 仅更新指定字段，模型及凭据须属于同一供应商，不替换原执行绑定。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD10
+    x-recovery: 查询 listSystemConfigurations 验证现状，不能由同名记录推断原创建结果。
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/SystemConfigPatch
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC04-模型管理
+    operationId: removeSystemConfiguration
+    summary: 确认移除系统配置
+    description: 核对权限及原目标，评估依据不再匹配时返回 409 IMPACT_CHANGED。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD16
+    x-recovery: 先查询目标现状。不得将旧确认用于变更后的对象。
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    - name: X-Impact-Token
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 同一身份和目标的影响评估依据。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-configurations/test:
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: testSystemConfiguration
+    summary: 测试草稿或已有系统配置
+    description: 返回测试成功或失败，不能确定结果时返回 503。不会创建配置或启用配置。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD25
+    x-recovery: 可能已发送推理，禁止自动重试。已有配置可查看最近测试，草稿无历史查询。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/SystemTest
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/TestOutcome
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-credentials:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: listSystemCredentials
+    summary: 查看系统凭据及关联
+    description: 查看系统凭据及关联。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC04-QRY08
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/CredentialList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC04-模型管理
+    operationId: createSystemCredential
+    summary: 添加系统凭据
+    description: 添加系统凭据。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD19
+    x-recovery: 读取 listSystemCredentials 核对元数据，不自动再次提交密钥。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/SystemKeyInput
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/CredentialInfo
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-credentials/{credentialId}/key:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: replaceSystemKey
+    summary: 更换系统密钥
+    description: 更换系统密钥。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD20
+    x-recovery: 不自动重发。无法核实时由所有者明确决定是否再次换密钥。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/KeyReplacement
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-credentials/{credentialId}:
+  patch:
+    tags:
+    - BC04-模型管理
+    operationId: renameSystemCredential
+    summary: 修改系统凭据名称
+    description: 修改系统凭据名称。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD27
+    x-recovery: 读取 listSystemCredentials 核对元数据，不自动再次提交密钥。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/model.yaml#/Rename
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC04-模型管理
+    operationId: removeSystemCredential
+    summary: 确认移除系统凭据
+    description: 核对权限及原目标，评估依据不再匹配时返回 409 IMPACT_CHANGED。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD21
+    x-recovery: 先查询目标现状。不得将旧确认用于变更后的对象。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    - name: X-Impact-Token
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 同一身份和目标的影响评估依据。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-configurations/{configurationId}/availability:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setSystemConfigurationAvailability
+    summary: 启停系统配置
+    description: 启停系统配置。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD11
+    - BC04-CMD26
+    x-recovery: 查询 listSystemConfigurations 验证现状，不能由同名记录推断原创建结果。
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/Enabled
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-configurations/{configurationId}/removal-impact:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getSystemConfigurationImpact
+    summary: 核对移除系统配置的影响
+    description: 只读评估，包含在途风险。未能核对影响时返回 503，不能确认。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC04-CMD16
+    parameters:
+    - name: configurationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/SystemImpact
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+    x-internal-dependencies:
+    - BC03-QRY04
+/admin/model-credentials/{credentialId}/availability:
+  put:
+    tags:
+    - BC04-模型管理
+    operationId: setSystemCredentialAvailability
+    summary: 启停系统凭据
+    description: 启停系统凭据。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC04-CMD23
+    - BC04-CMD24
+    x-recovery: 读取 listSystemCredentials 核对元数据，不自动再次提交密钥。
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/Enabled
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/model-credentials/{credentialId}/removal-impact:
+  get:
+    tags:
+    - BC04-模型管理
+    operationId: getSystemCredentialImpact
+    summary: 核对移除系统凭据的影响
+    description: 只读评估，包含在途风险。未能核对影响时返回 503，不能确认。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC04-CMD21
+    parameters:
+    - name: credentialId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/model.yaml#/SystemImpact
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+    x-internal-dependencies:
+    - BC03-QRY04

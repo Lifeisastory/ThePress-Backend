@@ -1,0 +1,14 @@
+{
+  "traceId": "tr_validation",
+  "code": "INVALID_REQUEST",
+  "message": "请求参数无效",
+  "retryable": false,
+  "details": {
+    "violations": [
+      {
+        "field": "limit",
+        "reason": "取值应为 1 到 100"
+      }
+    ]
+  }
+}

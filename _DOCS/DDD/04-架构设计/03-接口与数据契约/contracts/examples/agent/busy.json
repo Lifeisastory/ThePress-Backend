@@ -1,0 +1,6 @@
+{
+  "code": "RUN_BUSY",
+  "message": "该会话已有执行",
+  "traceId": "tr_busy",
+  "retryable": false
+}

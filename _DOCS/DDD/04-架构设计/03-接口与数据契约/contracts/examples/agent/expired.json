@@ -1,0 +1,6 @@
+{
+  "code": "ACTION_EXPIRED",
+  "message": "已超过首次提出后的 24 小时",
+  "traceId": "tr_expired",
+  "retryable": false
+}

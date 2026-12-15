@@ -1,0 +1,12 @@
+{
+  "type": "NO_RELEVANT_NEWS",
+  "notificationId": "n_4",
+  "version": 1,
+  "preview": true,
+  "issuedAt": "2026-12-16T00:00:00Z",
+  "expiresAt": "2026-12-17T00:00:00Z",
+  "display": {
+    "conclusion": "在已获取的资讯中未发现符合要求的重大新闻。",
+    "coverage": "城市新闻已覆盖，文化频道资料缺失。"
+  }
+}

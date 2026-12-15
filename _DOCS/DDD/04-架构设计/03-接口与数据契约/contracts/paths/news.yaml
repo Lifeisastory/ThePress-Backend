@@ -1,0 +1,653 @@
+/sources:
+  get:
+    tags:
+    - BC01-资讯
+    operationId: getSourceCatalog
+    summary: 获取全局启用的来源目录
+    description: 包括没有快照和个人停用的来源。未登录时按系统顺序，个人启停返回默认值。
+    security:
+    - {}
+    - bearerAuth: []
+    x-access: OPTIONAL
+    x-user-activity: false
+    x-use-cases:
+    - BC01-QRY02
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/news.yaml#/SourceCatalog
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/feeds/latest:
+  get:
+    tags:
+    - BC01-资讯
+    operationId: getLatestFeeds
+    summary: 按来源读取最近保留快照
+    description: 只读取后端数据。局部失败仍返回 200，整体无法查询返回 503。
+    security: []
+    x-access: PUBLIC
+    x-user-activity: false
+    x-use-cases:
+    - BC01-QRY03
+    parameters:
+    - name: sourceId
+      in: query
+      required: true
+      schema:
+        type: array
+        items:
+          $ref: ../schemas/common.yaml#/Id
+        minItems: 1
+        uniqueItems: true
+      description: 重复参数，按请求顺序逐来源返回。
+      style: form
+      explode: true
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/news.yaml#/LatestFeeds
+            examples:
+              latest:
+                externalValue: ../examples/news/latest.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/sources/{sourceId}/feeds/{date}:
+  get:
+    tags:
+    - BC01-资讯
+    operationId: getHistoricalFeed
+    summary: 读取指定日期快照
+    description: 包括停用来源。无当日数据返回 NO_DATA，不回退。
+    security: []
+    x-access: PUBLIC
+    x-user-activity: false
+    x-use-cases:
+    - BC01-QRY04
+    parameters:
+    - name: sourceId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: date
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Date
+    - name: If-None-Match
+      in: header
+      required: false
+      schema:
+        type: string
+      description: 服务器返回的表示验证器。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          ETag:
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/news.yaml#/HistoricalFeed
+      '304':
+        description: 表示未变化，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          ETag:
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/news/items/{itemId}:
+  get:
+    tags:
+    - BC01-资讯
+    operationId: getNewsItem
+    summary: 读取原批次条目详情
+    description: 已覆盖或清理的原条目返回 410。正文补齐后表示验证器必须变化。
+    security: []
+    x-access: PUBLIC
+    x-user-activity: false
+    x-use-cases:
+    - BC01-QRY05
+    parameters:
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: If-None-Match
+      in: header
+      required: false
+      schema:
+        type: string
+      description: 服务器返回的表示验证器。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          ETag:
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/news.yaml#/NewsDetail
+            examples:
+              before:
+                externalValue: ../examples/news/before.json
+              after:
+                externalValue: ../examples/news/after.json
+      '304':
+        description: 表示未变化，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          ETag:
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '410':
+        description: 公开条目不可用或本人卡片已过期。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - NEWS_ITEM_GONE
+            examples:
+              news-gone:
+                externalValue: ../examples/news/gone.json
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/news/search:
+  get:
+    tags:
+    - BC01-资讯
+    operationId: searchNews
+    summary: 搜索保留的公开资讯
+    description: 日期两端均包含。来源顺序按登录身份解析，停用不排除历史命中。零命中返回空页，查询失败返回 503。
+    security:
+    - {}
+    - bearerAuth: []
+    x-access: OPTIONAL
+    x-user-activity: true
+    x-use-cases:
+    - BC01-QRY06
+    parameters:
+    - name: q
+      in: query
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Text
+      description: 按空格分词，所有词须命中。
+    - name: sourceId
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: ../schemas/common.yaml#/Id
+        minItems: 1
+        uniqueItems: true
+      style: form
+      explode: true
+    - name: from
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Date
+    - name: to
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Date
+    - name: scope
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+        - ALL
+        - TITLE
+        - FULL_TEXT
+        default: ALL
+    - name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 原筛选条件下上一页的 nextCursor。
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: X-Access-Mode
+      in: header
+      required: false
+      schema:
+        type: string
+        enum:
+        - INTERACTIVE
+        - BACKGROUND
+      description: 缺省为 BACKGROUND。仅服务端核实的本人主动访问可计入活动。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/news.yaml#/SearchPage
+            examples:
+              empty:
+                externalValue: ../examples/news/empty.json
+      '400':
+        description: 请求格式或参数无效。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - INVALID_REQUEST
+                    - INVALID_CURSOR
+            examples:
+              common-validation:
+                externalValue: ../examples/common/validation.json
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        description: 状态、版本或标识冲突。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - CURSOR_INVALIDATED
+            examples:
+              common-cursor:
+                externalValue: ../examples/common/cursor.json
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        description: 服务暂不可用或结果待核实。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          Retry-After:
+            schema:
+              type: integer
+              minimum: 0
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - SEARCH_UNAVAILABLE
+                    - DEPENDENCY_UNAVAILABLE
+            examples:
+              news-search-error:
+                externalValue: ../examples/news/search-error.json
+/me/source-order:
+  put:
+    tags:
+    - BC01-资讯
+    operationId: setSourceOrder
+    summary: 保存本人来源顺序
+    description: 保存本人来源顺序。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC01-CMD08
+    x-recovery: 读取 getSourceCatalog 核对现状，避免覆盖后续排序。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/SourceOrder
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/source-preferences/{sourceId}:
+  put:
+    tags:
+    - BC01-资讯
+    operationId: setSourcePreference
+    summary: 设置单一来源个人启停
+    description: 设置单一来源个人启停。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC01-CMD09
+    - BC01-CMD10
+    x-recovery: 读取 getSourceCatalog 核对目标，不覆盖其他来源。
+    parameters:
+    - name: sourceId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/SourcePreference
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/sources:
+  get:
+    tags:
+    - BC01-资讯
+    operationId: listManagedSources
+    summary: 查看全部已登记来源
+    description: 查看全部已登记来源。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: false
+    x-use-cases:
+    - BC01-QRY01
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/news.yaml#/ManagedSources
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC01-资讯
+    operationId: registerSource
+    summary: 登记已适配来源
+    description: 校验所属平台和适配能力，初始全局停用。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC01-CMD01
+    x-recovery: 按来源标识查询 listManagedSources，不能重复登记。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/SourceRegistration
+          examples:
+            register:
+              externalValue: ../examples/news/register.json
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/news.yaml#/ManagedSource
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/sources/{sourceId}:
+  patch:
+    tags:
+    - BC01-资讯
+    operationId: updateSource
+    summary: 调整名称或采集配置
+    description: 调整名称或采集配置。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC01-CMD02
+    x-recovery: 经 listManagedSources 核对当前配置后决定。
+    parameters:
+    - name: sourceId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/SourcePatch
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/admin/sources/{sourceId}/availability:
+  put:
+    tags:
+    - BC01-资讯
+    operationId: setSourceAvailability
+    summary: 全局启用或停用来源
+    description: 全局启用或停用来源。
+    security:
+    - bearerAuth: []
+    x-access: ADMIN
+    x-user-activity: true
+    x-use-cases:
+    - BC01-CMD03
+    - BC01-CMD04
+    x-recovery: 读取 listManagedSources。重复设为同值不启动新采集。
+    parameters:
+    - name: sourceId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/news.yaml#/Enabled
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Error403
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503

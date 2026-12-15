@@ -1,0 +1,1590 @@
+/conversations:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: listConversations
+    summary: 列出本人会话
+    description: 列出本人会话。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY01
+    parameters:
+    - name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 原筛选条件下上一页的 nextCursor。
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/ConversationPage
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: startConversation
+    summary: 提交首问并创建会话
+    description: 首问及执行共同受理。省略模型选择时跟随账号默认。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD01
+    - BC02-CMD05
+    x-recovery: 仅同账号、同目标、同内容重发原 requestId，返回原执行标识。已知 runId 时查 getRun。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/FirstQuestion
+          examples:
+            first:
+              externalValue: ../examples/agent/first.json
+    responses:
+      '202':
+        description: 已受理
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/AcceptedTurn
+            examples:
+              accepted:
+                externalValue: ../examples/agent/accepted.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/conversations/{conversationId}:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getConversation
+    summary: 读取会话和历史轮次
+    description: 读取会话和历史轮次。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-QRY02
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Access-Mode
+      in: header
+      required: false
+      schema:
+        type: string
+        enum:
+        - INTERACTIVE
+        - BACKGROUND
+      description: 缺省为 BACKGROUND。仅服务端核实的本人主动访问可计入活动。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Conversation
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  patch:
+    tags:
+    - BC02-智能助手
+    operationId: renameConversation
+    summary: 手动修改标题
+    description: 手动修改标题。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD02
+    x-recovery: 以 getConversation 查看现状，不能覆盖后续编辑。
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/ConversationTitle
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC02-智能助手
+    operationId: deleteConversation
+    summary: 确认删除会话
+    description: 同时中止关联在途执行，保留独立简报与长期记忆。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD03
+    x-recovery: 查询 getConversation。不可访问时禁止恢复，不能据此推断原操作成功。
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    - name: X-Active-Run-Id
+      in: header
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 有执行时必传已知的执行标识，变化则要求重新确认。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/conversations/{conversationId}/model:
+  put:
+    tags:
+    - BC02-智能助手
+    operationId: setConversationModel
+    summary: 设置后续执行模型
+    description: 设置后续执行模型。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD04
+    x-recovery: 以 getConversation 查看现状，不能覆盖后续编辑。
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/common.yaml#/ModelChoice
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/conversations/{conversationId}/messages:
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: submitQuestion
+    summary: 向空闲会话提交追问
+    description: 忙时返回 409 RUN_BUSY，不排队。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD05
+    x-recovery: 仅同账号、同目标、同内容重发原 requestId，返回原执行标识。已知 runId 时查 getRun。
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/FollowUp
+    responses:
+      '202':
+        description: 已受理
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/AcceptedTurn
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        description: 状态、版本或标识冲突。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - RUN_BUSY
+                    - REQUEST_CONFLICT
+                    - STATE_CONFLICT
+            examples:
+              agent-busy:
+                externalValue: ../examples/agent/busy.json
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/conversations/{conversationId}/turns/{turnId}/regenerate:
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: regenerateAnswer
+    summary: 为末轮生成新版本
+    description: 为末轮生成新版本。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD07
+    x-recovery: 仅同账号、同目标、同内容重发原 requestId，返回原执行标识。已知 runId 时查 getRun。
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: turnId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/Regeneration
+    responses:
+      '202':
+        description: 已受理
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/AcceptedTurn
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        description: 状态、版本或标识冲突。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - RUN_BUSY
+                    - REQUEST_CONFLICT
+                    - STATE_CONFLICT
+            examples:
+              agent-busy:
+                externalValue: ../examples/agent/busy.json
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/conversations/{conversationId}/turns/{turnId}/selection:
+  put:
+    tags:
+    - BC02-智能助手
+    operationId: selectAnswer
+    summary: 切换末轮完整回答
+    description: 切换末轮完整回答。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD08
+    x-recovery: 以 getConversation 查看现状，不能覆盖后续编辑。
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: turnId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/VersionSelection
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/conversations/{conversationId}/turns/{turnId}/answers/{answerId}:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getAnswer
+    summary: 读取指定回答版本
+    description: 读取指定回答版本。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-QRY03
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: turnId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: answerId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Access-Mode
+      in: header
+      required: false
+      schema:
+        type: string
+        enum:
+        - INTERACTIVE
+        - BACKGROUND
+      description: 缺省为 BACKGROUND。仅服务端核实的本人主动访问可计入活动。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Answer
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/conversations/{conversationId}/turns/{turnId}/answers/{answerId}/references:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getAnswerReferences
+    summary: 读取该版本保存的引用
+    description: 读取该版本保存的引用。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY05
+    parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: turnId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: answerId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/References
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/runs/{runId}:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getRun
+    summary: 查询原执行状态与可见进度
+    description: 查询原执行状态与可见进度。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY04
+    parameters:
+    - name: runId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Run
+            examples:
+              progress:
+                externalValue: ../examples/agent/progress.json
+              completed:
+                externalValue: ../examples/agent/completed.json
+              failed-quota:
+                externalValue: ../examples/agent/failed-quota.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/runs/{runId}/events:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: streamRun
+    summary: 订阅执行增量
+    description: 只读。先核对版本并建立订阅，无法补齐时发送 run.resync 后结束。已同步至终态返回 204。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY04
+    parameters:
+    - name: runId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: after
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+      description: 已取得的 progressVersion，省略按 0。
+    - name: Last-Event-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: ^[0-9]+$
+      description: 最后收到的进度版本，优先于 after。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          text/event-stream:
+            schema:
+              type: string
+            x-data-schema: ../events/agent-events.schema.json
+            example: 'id: 1
+
+              event: run.started
+
+              data: {"type":"run.started","runId":"run_1","sequence":1,"occurredAt":"2026-12-16T00:00:01Z","payload":{}}
+
+
+              '
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/runs/{runId}/stop:
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: stopRun
+    summary: 中止本人执行
+    description: 中止本人执行。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD06
+    x-recovery: 查询 getRun 核实原终态，只能停止指定执行。
+    parameters:
+    - name: runId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Run
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/digests:
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: generateDigest
+    summary: 快捷生成独立简报
+    description: 按账号默认执行。会话内请求简报复用当轮执行。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD09
+    x-recovery: 仅同账号、同目标、同内容重发原 requestId，返回原执行标识。已知 runId 时查 getRun。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/DigestRequest
+    responses:
+      '202':
+        description: 已受理
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/AcceptedDigest
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: listDigests
+    summary: 列出历史简报
+    description: 列出历史简报。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY06
+    parameters:
+    - name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 原筛选条件下上一页的 nextCursor。
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/DigestPage
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/digests/{digestId}:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getDigest
+    summary: 读取简报详情
+    description: 读取简报详情。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-QRY07
+    parameters:
+    - name: digestId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Access-Mode
+      in: header
+      required: false
+      schema:
+        type: string
+        enum:
+        - INTERACTIVE
+        - BACKGROUND
+      description: 缺省为 BACKGROUND。仅服务端核实的本人主动访问可计入活动。
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Digest
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        description: 目标不存在或不可访问。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - RESOURCE_UNAVAILABLE
+            examples:
+              common-missing:
+                externalValue: ../examples/common/missing.json
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC02-智能助手
+    operationId: deleteDigest
+    summary: 确认删除简报
+    description: 确认删除简报。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD11
+    x-recovery: 用 getDigest 检查可访问性，不恢复已删除内容。
+    parameters:
+    - name: digestId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/digests/{digestId}/references:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getDigestReferences
+    summary: 获取独立简报引用
+    description: 获取独立简报引用。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY05
+    parameters:
+    - name: digestId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/References
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/memories:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: listMemories
+    summary: 查询长期记忆
+    description: 查询长期记忆。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY08
+    parameters:
+    - name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+      description: 原筛选条件下上一页的 nextCursor。
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Memories
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: createMemory
+    summary: 确认新增记忆
+    description: 确认新增记忆。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD12
+    x-recovery: 经 listMemories 查看现状，同内容不能证明原操作成功，不自动重放。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/MemoryInput
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Memory
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/memories/{memoryId}:
+  put:
+    tags:
+    - BC02-智能助手
+    operationId: updateMemory
+    summary: 确认修改记忆
+    description: 确认修改记忆。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD13
+    x-recovery: 经 listMemories 查看现状，同内容不能证明原操作成功，不自动重放。
+    parameters:
+    - name: memoryId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/MemoryInput
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/Memory
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC02-智能助手
+    operationId: deleteMemory
+    summary: 确认删除记忆
+    description: 确认删除记忆。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD14
+    x-recovery: 经 listMemories 查看现状，同内容不能证明原操作成功，不自动重放。
+    parameters:
+    - name: memoryId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/assistant-preferences:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getAssistantPreferences
+    summary: 查询助手偏好
+    description: 查询助手偏好。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY09
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/AssistantPreferences
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  patch:
+    tags:
+    - BC02-智能助手
+    operationId: updateAssistantPreferences
+    summary: 更新助手偏好
+    description: 更新助手偏好。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD15
+    x-recovery: 通过 getAssistantPreferences 核对变更项。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/AssistantPatch
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/actions/{actionId}:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getAction
+    summary: 读取原操作卡片
+    description: 读取原操作卡片。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY10
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/ActionCard
+            examples:
+              card:
+                externalValue: ../examples/agent/card.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  patch:
+    tags:
+    - BC02-智能助手
+    operationId: reviseAction
+    summary: 按自然语言调整待确认内容
+    description: 按自然语言调整待确认内容。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD17
+    x-recovery: 以 getAction 取最新版本，不重复应用调整。
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/ActionRevision
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/ActionCard
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '410':
+        $ref: ../openapi.yaml#/components/responses/Error410
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/actions/{actionId}/result:
+  get:
+    tags:
+    - BC02-智能助手
+    operationId: getActionResult
+    summary: 查询操作原结果
+    description: 查询操作原结果。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC02-QRY11
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/ActionResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/actions/{actionId}/confirm:
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: confirmAction
+    summary: 确认并交付指定版本
+    description: 明确成功或拒绝返回 200，已确认但尚待交付或核实返回 202。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD18
+    x-recovery: 按 actionId 查 getActionResult，未知时等待。相同确认只返回原进度，不再次变更。
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/ActionConfirmation
+          examples:
+            confirm:
+              externalValue: ../examples/agent/confirm.json
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/ConfirmedOutcome
+            examples:
+              confirm-success:
+                externalValue: ../examples/agent/confirm-success.json
+      '202':
+        description: 已受理
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/PendingOutcome
+            examples:
+              confirm-pending:
+                externalValue: ../examples/agent/confirm-pending.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        description: 状态、版本或标识冲突。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - STATE_CONFLICT
+                    - VERSION_CONFLICT
+                    - ACTION_CONFLICT
+            examples:
+              agent-version:
+                externalValue: ../examples/agent/version.json
+      '410':
+        description: 公开条目不可用或本人卡片已过期。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - ACTION_EXPIRED
+            examples:
+              agent-expired:
+                externalValue: ../examples/agent/expired.json
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/actions/{actionId}/cancel:
+  post:
+    tags:
+    - BC02-智能助手
+    operationId: cancelAction
+    summary: 取消待确认操作
+    description: 取消待确认操作。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC02-CMD19
+    x-recovery: 通过 getAction 核对，不能撤销已授权的操作。
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent.yaml#/ActionVersion
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/agent.yaml#/ActionCard
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '404':
+        $ref: ../openapi.yaml#/components/responses/Error404
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '410':
+        $ref: ../openapi.yaml#/components/responses/Error410
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503

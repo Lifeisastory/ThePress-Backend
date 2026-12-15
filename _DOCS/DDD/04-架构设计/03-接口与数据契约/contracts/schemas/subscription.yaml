@@ -1,0 +1,258 @@
+Schedule:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      frequency:
+        type: string
+        const: DAILY
+      time:
+        type: string
+        minLength: 1
+        pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+      timeZone:
+        type: string
+        const: Asia/Shanghai
+    required:
+    - frequency
+    - time
+    - timeZone
+  - type: object
+    additionalProperties: false
+    properties:
+      frequency:
+        type: string
+        const: WEEKLY
+      weekday:
+        type: integer
+        minimum: 1
+        maximum: 7
+      time:
+        type: string
+        minLength: 1
+        pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+      timeZone:
+        type: string
+        const: Asia/Shanghai
+    required:
+    - frequency
+    - weekday
+    - time
+    - timeZone
+  description: 本地时间 HH:mm。星期一为 1，星期日为 7。
+SearchFilter:
+  type: object
+  additionalProperties: false
+  properties:
+    keywords:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Text
+      minItems: 1
+    scope:
+      type: string
+      enum:
+      - ALL
+      - TITLE
+      - FULL_TEXT
+  required:
+  - keywords
+  - scope
+  description: 只传明确的关键词和匹配范围。无明确条件时省略。
+SubscriptionTemplate:
+  type: object
+  additionalProperties: false
+  properties:
+    templateId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    prompt:
+      $ref: ../schemas/common.yaml#/Text
+    sources:
+      $ref: ../schemas/common.yaml#/SourceScope
+    filter:
+      $ref: ../schemas/subscription.yaml#/SearchFilter
+    schedule:
+      $ref: ../schemas/subscription.yaml#/Schedule
+    modelChoice:
+      $ref: ../schemas/common.yaml#/ModelChoice
+    detail:
+      $ref: ../schemas/common.yaml#/Detail
+    lookbackSeconds:
+      type: integer
+      minimum: 1
+  required:
+  - templateId
+  - name
+  - prompt
+  - sources
+  - schedule
+  - modelChoice
+  - detail
+  - lookbackSeconds
+Templates:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/subscription.yaml#/SubscriptionTemplate
+  required:
+  - items
+SubscriptionInput:
+  type: object
+  additionalProperties: false
+  properties:
+    actionId:
+      $ref: ../schemas/common.yaml#/Id
+    confirmed:
+      $ref: ../schemas/common.yaml#/Confirmed
+    templateId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    prompt:
+      $ref: ../schemas/common.yaml#/Text
+    sources:
+      $ref: ../schemas/common.yaml#/SourceScope
+    filter:
+      $ref: ../schemas/subscription.yaml#/SearchFilter
+    schedule:
+      $ref: ../schemas/subscription.yaml#/Schedule
+    modelChoice:
+      $ref: ../schemas/common.yaml#/ModelChoice
+    detail:
+      $ref: ../schemas/common.yaml#/Detail
+    lookbackSeconds:
+      type: integer
+      minimum: 1
+  required:
+  - actionId
+  - confirmed
+  - name
+  - prompt
+  - sources
+  - schedule
+  - modelChoice
+  - detail
+  description: 省略模板为自定义。省略回溯时每日取 86400 秒，每周取 604800 秒。
+Subscription:
+  type: object
+  additionalProperties: false
+  properties:
+    subscriptionId:
+      $ref: ../schemas/common.yaml#/Id
+    createdAt:
+      $ref: ../schemas/common.yaml#/Instant
+    nextScheduledAt:
+      $ref: ../schemas/common.yaml#/Instant
+    templateId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    prompt:
+      $ref: ../schemas/common.yaml#/Text
+    sources:
+      $ref: ../schemas/common.yaml#/SourceScope
+    filter:
+      $ref: ../schemas/subscription.yaml#/SearchFilter
+    schedule:
+      $ref: ../schemas/subscription.yaml#/Schedule
+    modelChoice:
+      $ref: ../schemas/common.yaml#/ModelChoice
+    detail:
+      $ref: ../schemas/common.yaml#/Detail
+    lookbackSeconds:
+      type: integer
+      minimum: 1
+  required:
+  - subscriptionId
+  - createdAt
+  - nextScheduledAt
+  - name
+  - prompt
+  - sources
+  - schedule
+  - modelChoice
+  - detail
+  - lookbackSeconds
+Subscriptions:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/subscription.yaml#/Subscription
+    nextCursor:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - items
+  - nextCursor
+SubscriptionReceipt:
+  type: object
+  additionalProperties: false
+  properties:
+    actionId:
+      $ref: ../schemas/common.yaml#/Id
+    subscriptionId:
+      $ref: ../schemas/common.yaml#/Id
+    operation:
+      type: string
+      enum:
+      - CREATE
+      - CANCEL
+    effectiveAt:
+      $ref: ../schemas/common.yaml#/Instant
+  required:
+  - actionId
+  - subscriptionId
+  - operation
+  - effectiveAt
+SubscriptionResult:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      actionId:
+        $ref: ../schemas/common.yaml#/Id
+      status:
+        type: string
+        enum:
+        - UNKNOWN
+        - NOT_ACCEPTED
+        - PROCESSING
+    required:
+    - actionId
+    - status
+  - type: object
+    additionalProperties: false
+    properties:
+      actionId:
+        $ref: ../schemas/common.yaml#/Id
+      status:
+        type: string
+        const: REJECTED
+      reason:
+        $ref: ../schemas/common.yaml#/Text
+      existingSubscriptionId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - actionId
+    - status
+    - reason
+  - type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        const: SUCCEEDED
+      receipt:
+        $ref: ../schemas/subscription.yaml#/SubscriptionReceipt
+    required:
+    - status
+    - receipt

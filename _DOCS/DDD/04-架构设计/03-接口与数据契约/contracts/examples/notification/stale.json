@@ -1,0 +1,9 @@
+{
+  "code": "VERSION_CONFLICT",
+  "message": "设备关联已经更新",
+  "traceId": "tr_stale",
+  "retryable": false,
+  "details": {
+    "currentVersion": 2
+  }
+}

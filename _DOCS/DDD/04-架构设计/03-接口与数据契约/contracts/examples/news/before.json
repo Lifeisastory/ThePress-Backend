@@ -1,0 +1,12 @@
+{
+  "sourceId": "city",
+  "sourceName": "城市新闻",
+  "snapshotDate": "2026-12-16",
+  "batchId": "batch_7",
+  "collectedAt": "2026-12-16T00:00:00Z",
+  "itemId": "article_31",
+  "position": 3,
+  "title": "城市图书馆延长开放时间",
+  "url": "https://news.example.org/library",
+  "hasFullText": false
+}

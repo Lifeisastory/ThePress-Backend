@@ -1,0 +1,6 @@
+{
+  "code": "IMPACT_UNAVAILABLE",
+  "message": "暂时无法取得影响范围",
+  "traceId": "tr_impact-unavailable",
+  "retryable": true
+}

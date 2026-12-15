@@ -1,0 +1,6 @@
+{
+  "code": "RESOURCE_UNAVAILABLE",
+  "message": "资源不存在或不可访问",
+  "traceId": "tr_missing",
+  "retryable": false
+}

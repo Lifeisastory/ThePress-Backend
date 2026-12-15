@@ -1,0 +1,9 @@
+{
+  "type": "answer.delta",
+  "runId": "run_1",
+  "occurredAt": "2026-12-16T00:00:05Z",
+  "payload": {
+    "text": "周五开放至"
+  },
+  "sequence": 5
+}

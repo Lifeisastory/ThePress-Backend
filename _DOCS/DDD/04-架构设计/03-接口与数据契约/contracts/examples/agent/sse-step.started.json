@@ -1,0 +1,10 @@
+{
+  "type": "step.started",
+  "runId": "run_1",
+  "occurredAt": "2026-12-16T00:00:02Z",
+  "payload": {
+    "stepId": "st_1",
+    "label": "检索本地资讯"
+  },
+  "sequence": 2
+}

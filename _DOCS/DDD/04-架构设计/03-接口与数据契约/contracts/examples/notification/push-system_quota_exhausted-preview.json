@@ -1,0 +1,11 @@
+{
+  "type": "SYSTEM_QUOTA_EXHAUSTED",
+  "notificationId": "n_6",
+  "version": 1,
+  "preview": true,
+  "issuedAt": "2026-12-16T00:00:00Z",
+  "expiresAt": "2026-12-16T16:00:00Z",
+  "display": {
+    "message": "当日系统模型额度已耗尽"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "DIGEST_GENERATED",
+  "notificationId": "n_1",
+  "version": 1,
+  "preview": false,
+  "issuedAt": "2026-12-16T00:00:00Z",
+  "digestId": "digest_1",
+  "expiresAt": "2026-12-17T00:00:00Z",
+  "display": {
+    "message": "有新简报可查看"
+  }
+}

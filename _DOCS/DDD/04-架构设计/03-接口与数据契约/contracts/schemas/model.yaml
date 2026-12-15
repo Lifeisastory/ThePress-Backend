@@ -1,0 +1,770 @@
+ModelCapabilities:
+  type: object
+  additionalProperties: false
+  properties:
+    textGeneration:
+      type: boolean
+    streaming:
+      type: boolean
+    toolCalling:
+      type: boolean
+    structuredOutput:
+      type: boolean
+    reasoning:
+      type: boolean
+    contextLength:
+      type: integer
+      minimum: 1
+  required:
+  - textGeneration
+  - streaming
+  - toolCalling
+  - structuredOutput
+  - reasoning
+  - contextLength
+ProviderInput:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    endpoint:
+      $ref: ../schemas/common.yaml#/Url
+    enabled:
+      type: boolean
+  required:
+  - name
+  - endpoint
+  - enabled
+ProviderPatch:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    endpoint:
+      $ref: ../schemas/common.yaml#/Url
+  minProperties: 1
+Provider:
+  type: object
+  additionalProperties: false
+  properties:
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    endpoint:
+      $ref: ../schemas/common.yaml#/Url
+    endpointVersion:
+      $ref: ../schemas/common.yaml#/Version
+    enabled:
+      type: boolean
+  required:
+  - providerId
+  - name
+  - endpoint
+  - endpointVersion
+  - enabled
+CatalogModel:
+  type: object
+  additionalProperties: false
+  properties:
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    upstreamName:
+      $ref: ../schemas/common.yaml#/Text
+    capabilities:
+      $ref: ../schemas/model.yaml#/ModelCapabilities
+    enabled:
+      type: boolean
+  required:
+  - providerId
+  - modelId
+  - name
+  - upstreamName
+  - capabilities
+  - enabled
+ModelInput:
+  type: object
+  additionalProperties: false
+  properties:
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    upstreamName:
+      $ref: ../schemas/common.yaml#/Text
+    capabilities:
+      $ref: ../schemas/model.yaml#/ModelCapabilities
+    enabled:
+      type: boolean
+  required:
+  - providerId
+  - name
+  - upstreamName
+  - capabilities
+  - enabled
+ModelPatch:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    capabilities:
+      $ref: ../schemas/model.yaml#/ModelCapabilities
+  minProperties: 1
+ModelCatalog:
+  type: object
+  additionalProperties: false
+  properties:
+    providers:
+      type: array
+      items:
+        $ref: ../schemas/model.yaml#/Provider
+    models:
+      type: array
+      items:
+        $ref: ../schemas/model.yaml#/CatalogModel
+  required:
+  - providers
+  - models
+EndpointConsent:
+  type: object
+  additionalProperties: false
+  properties:
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    endpoint:
+      $ref: ../schemas/common.yaml#/Url
+    endpointVersion:
+      $ref: ../schemas/common.yaml#/Version
+    confirmed:
+      $ref: ../schemas/common.yaml#/Confirmed
+  required:
+  - providerId
+  - endpoint
+  - endpointVersion
+  - confirmed
+  description: 必须与展示时的供应商、地址和版本一致。
+Secret:
+  type: string
+  minLength: 1
+  writeOnly: true
+  description: 仅写入，原值、密文均不返回。
+PersonalKeyInput:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    apiKey:
+      $ref: ../schemas/model.yaml#/Secret
+    consent:
+      $ref: ../schemas/model.yaml#/EndpointConsent
+  required:
+  - name
+  - providerId
+  - apiKey
+  - consent
+SystemKeyInput:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    apiKey:
+      $ref: ../schemas/model.yaml#/Secret
+  required:
+  - name
+  - providerId
+  - apiKey
+KeyReplacement:
+  type: object
+  additionalProperties: false
+  properties:
+    apiKey:
+      $ref: ../schemas/model.yaml#/Secret
+  required:
+  - apiKey
+Rename:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+  required:
+  - name
+CredentialInfo:
+  type: object
+  additionalProperties: false
+  properties:
+    credentialId:
+      $ref: ../schemas/common.yaml#/Id
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    scope:
+      type: string
+      enum:
+      - PERSONAL
+      - SYSTEM
+    enabled:
+      type: boolean
+    hasKey:
+      type: boolean
+    endpointAuthorized:
+      type: boolean
+    configurationIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+  required:
+  - credentialId
+  - providerId
+  - name
+  - scope
+  - enabled
+  - hasKey
+  - configurationIds
+CredentialList:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/model.yaml#/CredentialInfo
+  required:
+  - items
+Audience:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: ALL
+    required:
+    - mode
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: SELECTED
+      accountIds:
+        type: array
+        items:
+          $ref: ../schemas/common.yaml#/Id
+        minItems: 1
+        uniqueItems: true
+    required:
+    - mode
+    - accountIds
+PersonalConfigurationInput:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      name:
+        $ref: ../schemas/common.yaml#/Text
+      modelId:
+        $ref: ../schemas/common.yaml#/Id
+      credentialId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - name
+    - modelId
+    - credentialId
+  - type: object
+    additionalProperties: false
+    properties:
+      name:
+        $ref: ../schemas/common.yaml#/Text
+      modelId:
+        $ref: ../schemas/common.yaml#/Id
+      newCredential:
+        $ref: ../schemas/model.yaml#/PersonalKeyInput
+    required:
+    - name
+    - modelId
+    - newCredential
+SystemConfigurationInput:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    credentialId:
+      $ref: ../schemas/common.yaml#/Id
+    audience:
+      $ref: ../schemas/model.yaml#/Audience
+    enabled:
+      type: boolean
+  required:
+  - name
+  - modelId
+  - credentialId
+  - enabled
+  description: 省略 audience 时默认全部有效账号。
+PersonalConfigPatch:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    credentialId:
+      $ref: ../schemas/common.yaml#/Id
+  minProperties: 1
+SystemConfigPatch:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    credentialId:
+      $ref: ../schemas/common.yaml#/Id
+    audience:
+      $ref: ../schemas/model.yaml#/Audience
+  minProperties: 1
+ModelFailure:
+  type: string
+  enum:
+  - CONFIGURATION_INVALID
+  - DEFAULT_UNAVAILABLE
+  - CREDENTIAL_REMOVED
+  - CREDENTIAL_INVALID
+  - ENDPOINT_UNAUTHORIZED
+  - CAPABILITY_UNSUPPORTED
+  - PROVIDER_BALANCE_LOW
+  - PROVIDER_UNAVAILABLE
+  - TEMPORARY_RATE_LIMIT
+  - QUOTA_RESERVED
+  - SYSTEM_QUOTA_EXHAUSTED
+  - ACCESS_REVOKED
+  - MODEL_UNAVAILABLE
+  - RESULT_UNKNOWN
+TestOutcome:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        const: SUCCEEDED
+      testedAt:
+        $ref: ../schemas/common.yaml#/Instant
+    required:
+    - status
+    - testedAt
+  - type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        const: FAILED
+      testedAt:
+        $ref: ../schemas/common.yaml#/Instant
+      reason:
+        $ref: ../schemas/model.yaml#/ModelFailure
+    required:
+    - status
+    - testedAt
+    - reason
+RecentTest:
+  type: object
+  additionalProperties: false
+  properties:
+    result:
+      $ref: ../schemas/model.yaml#/TestOutcome
+    outdated:
+      type: boolean
+  required:
+  - result
+  - outdated
+PersonalConfiguration:
+  type: object
+  additionalProperties: false
+  properties:
+    configurationId:
+      $ref: ../schemas/common.yaml#/Id
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    credentialId:
+      $ref: ../schemas/common.yaml#/Id
+    enabled:
+      type: boolean
+    unavailableReason:
+      $ref: ../schemas/model.yaml#/ModelFailure
+    latestTest:
+      $ref: ../schemas/model.yaml#/RecentTest
+  required:
+  - configurationId
+  - providerId
+  - modelId
+  - name
+  - credentialId
+  - enabled
+SystemConfiguration:
+  type: object
+  additionalProperties: false
+  properties:
+    configurationId:
+      $ref: ../schemas/common.yaml#/Id
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    credentialId:
+      $ref: ../schemas/common.yaml#/Id
+    enabled:
+      type: boolean
+    unavailableReason:
+      $ref: ../schemas/model.yaml#/ModelFailure
+    latestTest:
+      $ref: ../schemas/model.yaml#/RecentTest
+    audience:
+      $ref: ../schemas/model.yaml#/Audience
+  required:
+  - configurationId
+  - providerId
+  - modelId
+  - name
+  - credentialId
+  - enabled
+  - audience
+PersonalConfigurations:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/model.yaml#/PersonalConfiguration
+  required:
+  - items
+SystemConfigurations:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/model.yaml#/SystemConfiguration
+    defaultConfigurationId:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - items
+  - defaultConfigurationId
+Choice:
+  type: object
+  additionalProperties: false
+  properties:
+    configurationId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    scope:
+      type: string
+      enum:
+      - SYSTEM
+      - PERSONAL
+    providerId:
+      $ref: ../schemas/common.yaml#/Id
+    modelId:
+      $ref: ../schemas/common.yaml#/Id
+    capabilities:
+      $ref: ../schemas/model.yaml#/ModelCapabilities
+  required:
+  - configurationId
+  - name
+  - scope
+  - providerId
+  - modelId
+  - capabilities
+Choices:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/model.yaml#/Choice
+  required:
+  - items
+ConfigurationRef:
+  type: object
+  additionalProperties: false
+  properties:
+    configurationId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - configurationId
+DefaultChoice:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        const: PERSONAL_ACTIVE
+      choice:
+        $ref: ../schemas/model.yaml#/Choice
+    required:
+    - status
+    - choice
+  - type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        const: PERSONAL_INVALID
+      configurationId:
+        $ref: ../schemas/common.yaml#/Id
+      reason:
+        $ref: ../schemas/model.yaml#/ModelFailure
+    required:
+    - status
+    - configurationId
+    - reason
+  - type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        const: SYSTEM_ACTIVE
+      choice:
+        $ref: ../schemas/model.yaml#/Choice
+    required:
+    - status
+    - choice
+  - type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        const: NO_DEFAULT
+    required:
+    - status
+PersonalTest:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      configurationId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - configurationId
+  - type: object
+    additionalProperties: false
+    properties:
+      modelId:
+        $ref: ../schemas/common.yaml#/Id
+      credentialId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - modelId
+    - credentialId
+  - type: object
+    additionalProperties: false
+    properties:
+      modelId:
+        $ref: ../schemas/common.yaml#/Id
+      newCredential:
+        $ref: ../schemas/model.yaml#/PersonalKeyInput
+    required:
+    - modelId
+    - newCredential
+SystemTest:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      configurationId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - configurationId
+  - type: object
+    additionalProperties: false
+    properties:
+      modelId:
+        $ref: ../schemas/common.yaml#/Id
+      credentialId:
+        $ref: ../schemas/common.yaml#/Id
+    required:
+    - modelId
+    - credentialId
+PersonalImpact:
+  type: object
+  additionalProperties: false
+  properties:
+    targetId:
+      $ref: ../schemas/common.yaml#/Id
+    impactToken:
+      $ref: ../schemas/common.yaml#/Id
+    configurationIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+    defaultAffected:
+      type: boolean
+    inFlightRisk:
+      type: boolean
+      const: true
+    subscriptionIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+  required:
+  - targetId
+  - impactToken
+  - configurationIds
+  - defaultAffected
+  - inFlightRisk
+  - subscriptionIds
+  description: 仅本账号受影响的有效订阅，含指定或跟随默认。
+SystemImpact:
+  type: object
+  additionalProperties: false
+  properties:
+    targetId:
+      $ref: ../schemas/common.yaml#/Id
+    impactToken:
+      $ref: ../schemas/common.yaml#/Id
+    configurationIds:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Id
+    defaultAffected:
+      type: boolean
+    inFlightRisk:
+      type: boolean
+      const: true
+    affectedSubscriptionCount:
+      type: integer
+      minimum: 0
+  required:
+  - targetId
+  - impactToken
+  - configurationIds
+  - defaultAffected
+  - inFlightRisk
+  - affectedSubscriptionCount
+  description: 仅汇总影响，不返回个人订阅或账号详情。
+QuotaPolicy:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: UNLIMITED
+    required:
+    - mode
+  - type: object
+    additionalProperties: false
+    properties:
+      mode:
+        type: string
+        const: LIMITED
+      limit:
+        type: integer
+        minimum: 0
+    required:
+    - mode
+    - limit
+QuotaUsage:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      date:
+        $ref: ../schemas/common.yaml#/Date
+      used:
+        type: integer
+        minimum: 0
+      reserved:
+        type: integer
+        minimum: 0
+      pendingVerification:
+        type: integer
+        minimum: 0
+      policySource:
+        type: string
+        enum:
+        - GLOBAL
+        - ACCOUNT
+      mode:
+        type: string
+        const: LIMITED
+      limit:
+        type: integer
+        minimum: 0
+      available:
+        type: integer
+        minimum: 0
+    required:
+    - date
+    - used
+    - reserved
+    - pendingVerification
+    - policySource
+    - mode
+    - limit
+    - available
+  - type: object
+    additionalProperties: false
+    properties:
+      date:
+        $ref: ../schemas/common.yaml#/Date
+      used:
+        type: integer
+        minimum: 0
+      reserved:
+        type: integer
+        minimum: 0
+      pendingVerification:
+        type: integer
+        minimum: 0
+      policySource:
+        type: string
+        enum:
+        - GLOBAL
+        - ACCOUNT
+      mode:
+        type: string
+        const: UNLIMITED
+      available:
+        type: 'null'
+    required:
+    - date
+    - used
+    - reserved
+    - pendingVerification
+    - policySource
+    - mode
+    - available
+  description: reserved 包含 pendingVerification。无限额时 available 为 null。

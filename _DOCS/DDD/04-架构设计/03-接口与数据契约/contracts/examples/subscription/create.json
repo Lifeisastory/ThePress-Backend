@@ -1,0 +1,21 @@
+{
+  "actionId": "create_1",
+  "confirmed": true,
+  "name": "城市早报",
+  "prompt": "整理图书馆开放安排",
+  "sources": {
+    "mode": "SELECTED",
+    "sourceIds": [
+      "city"
+    ]
+  },
+  "schedule": {
+    "frequency": "DAILY",
+    "time": "08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  "modelChoice": {
+    "mode": "FOLLOW_DEFAULT"
+  },
+  "detail": "STANDARD"
+}

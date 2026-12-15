@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PushMessage",
+  "description": "发送前核对预览与资格。配置异常仅在原异常持续时有效，其他类型在 expiresAt 失效。",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "DIGEST_GENERATED"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": false
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "digestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string",
+              "const": "有新简报可查看"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "digestId",
+        "expiresAt",
+        "display"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "DIGEST_GENERATED"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": true
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "digestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/Text"
+            },
+            "summary": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "digestId",
+        "expiresAt",
+        "display"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "NO_RELEVANT_NEWS"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": false
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string",
+              "const": "本期分析已完成"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "expiresAt",
+        "display"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "NO_RELEVANT_NEWS"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": true
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conclusion": {
+              "$ref": "#/$defs/Text"
+            },
+            "coverage": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "conclusion",
+            "coverage"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "expiresAt",
+        "display"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "SYSTEM_QUOTA_EXHAUSTED"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": false
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string",
+              "const": "订阅执行遇到异常"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "expiresAt",
+        "display"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "SYSTEM_QUOTA_EXHAUSTED"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": true
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "expiresAt",
+        "display"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "MODEL_CONFIGURATION_INVALID"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": false
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string",
+              "const": "订阅执行遇到异常"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "display"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "MODEL_CONFIGURATION_INVALID"
+        },
+        "notificationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "const": 1
+        },
+        "preview": {
+          "const": true
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "subscriptionName": {
+              "$ref": "#/$defs/Text"
+            },
+            "target": {
+              "$ref": "#/$defs/Text"
+            },
+            "reason": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "subscriptionName",
+            "target",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "notificationId",
+        "version",
+        "preview",
+        "issuedAt",
+        "display"
+      ]
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$",
+      "description": "不透明标识，传入路径时编码为一个路径段。"
+    },
+    "Instant": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "UTC 时间点。"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "至少含一个非空白字符。"
+    }
+  }
+}

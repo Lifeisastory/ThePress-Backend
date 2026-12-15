@@ -1,0 +1,12 @@
+{
+  "type": "run.stopped",
+  "runId": "run_10",
+  "occurredAt": "2026-12-16T00:00:10Z",
+  "payload": {
+    "reason": {
+      "code": "USER_STOPPED",
+      "message": "已中止"
+    }
+  },
+  "sequence": 10
+}

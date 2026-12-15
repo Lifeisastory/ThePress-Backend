@@ -1,0 +1,13 @@
+{
+  "type": "run.failed",
+  "runId": "run_9",
+  "occurredAt": "2026-12-16T00:00:09Z",
+  "payload": {
+    "status": "LIMIT_EXCEEDED",
+    "reason": {
+      "code": "LIMIT_EXCEEDED",
+      "message": "本次执行已超限"
+    }
+  },
+  "sequence": 9
+}

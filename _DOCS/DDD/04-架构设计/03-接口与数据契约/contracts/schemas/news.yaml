@@ -1,0 +1,431 @@
+Source:
+  type: object
+  additionalProperties: false
+  properties:
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+    platformId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    personallyEnabled:
+      type: boolean
+  required:
+  - sourceId
+  - platformId
+  - name
+  - personallyEnabled
+SourceCatalog:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/news.yaml#/Source
+  required:
+  - items
+SourceOrder:
+  type: object
+  additionalProperties: false
+  properties:
+    sourceIds:
+      type: array
+      items:
+        type: string
+  required:
+  - sourceIds
+  description: 保存时略过空项，重复只保留首次出现。隐藏来源位置保留。
+SourcePreference:
+  type: object
+  additionalProperties: false
+  properties:
+    enabled:
+      type: boolean
+  required:
+  - enabled
+SourceRegistration:
+  type: object
+  additionalProperties: false
+  properties:
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+    platformId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    intervalSeconds:
+      type:
+      - integer
+      - 'null'
+      minimum: 1
+    collectFullText:
+      type: boolean
+      default: false
+  required:
+  - sourceId
+  - platformId
+  - name
+SourcePatch:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    intervalSeconds:
+      type:
+      - integer
+      - 'null'
+      minimum: 1
+    collectFullText:
+      type: boolean
+  minProperties: 1
+Enabled:
+  type: object
+  additionalProperties: false
+  properties:
+    enabled:
+      type: boolean
+  required:
+  - enabled
+ManagedSource:
+  type: object
+  additionalProperties: false
+  properties:
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+    platformId:
+      $ref: ../schemas/common.yaml#/Id
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    globallyEnabled:
+      type: boolean
+    intervalSeconds:
+      type:
+      - integer
+      - 'null'
+      minimum: 1
+    effectiveIntervalSeconds:
+      type: integer
+      minimum: 1
+    usesDefaultInterval:
+      type: boolean
+    adapterAvailable:
+      type: boolean
+    supportsFullText:
+      type: boolean
+    collectFullText:
+      type: boolean
+  required:
+  - sourceId
+  - platformId
+  - name
+  - globallyEnabled
+  - intervalSeconds
+  - effectiveIntervalSeconds
+  - usesDefaultInterval
+  - adapterAvailable
+  - supportsFullText
+  - collectFullText
+ManagedSources:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/news.yaml#/ManagedSource
+  required:
+  - items
+DecimalString:
+  type: string
+  minLength: 1
+  pattern: ^-?\d+(\.\d+)?$
+  description: 十进制字符串，保留采集精度。
+StockInfo:
+  type: object
+  additionalProperties: false
+  properties:
+    symbol:
+      $ref: ../schemas/common.yaml#/Text
+    price:
+      $ref: ../schemas/news.yaml#/DecimalString
+    change:
+      $ref: ../schemas/news.yaml#/DecimalString
+    changePercent:
+      $ref: ../schemas/news.yaml#/DecimalString
+  required:
+  - symbol
+  description: changePercent 使用百分数，例如 1.2 表示上涨 1.2%。
+FeedItem:
+  type: object
+  additionalProperties: false
+  properties:
+    itemId:
+      $ref: ../schemas/common.yaml#/Id
+    position:
+      type: integer
+      minimum: 1
+    title:
+      $ref: ../schemas/common.yaml#/Text
+    url:
+      $ref: ../schemas/common.yaml#/Url
+    summary:
+      $ref: ../schemas/common.yaml#/Text
+    imageUrl:
+      $ref: ../schemas/common.yaml#/Url
+    publishedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    stockInfo:
+      $ref: ../schemas/news.yaml#/StockInfo
+    hasFullText:
+      type: boolean
+  required:
+  - itemId
+  - position
+  - title
+  - url
+  - hasFullText
+NewsHit:
+  type: object
+  additionalProperties: false
+  properties:
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+    sourceName:
+      $ref: ../schemas/common.yaml#/Text
+    snapshotDate:
+      $ref: ../schemas/common.yaml#/Date
+    batchId:
+      $ref: ../schemas/common.yaml#/Id
+    collectedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    itemId:
+      $ref: ../schemas/common.yaml#/Id
+    position:
+      type: integer
+      minimum: 1
+    title:
+      $ref: ../schemas/common.yaml#/Text
+    url:
+      $ref: ../schemas/common.yaml#/Url
+    summary:
+      $ref: ../schemas/common.yaml#/Text
+    imageUrl:
+      $ref: ../schemas/common.yaml#/Url
+    publishedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    stockInfo:
+      $ref: ../schemas/news.yaml#/StockInfo
+    hasFullText:
+      type: boolean
+  required:
+  - sourceId
+  - sourceName
+  - snapshotDate
+  - batchId
+  - collectedAt
+  - itemId
+  - position
+  - title
+  - url
+  - hasFullText
+NewsDetail:
+  oneOf:
+  - type: object
+    additionalProperties: false
+    properties:
+      sourceId:
+        $ref: ../schemas/common.yaml#/Id
+      sourceName:
+        $ref: ../schemas/common.yaml#/Text
+      snapshotDate:
+        $ref: ../schemas/common.yaml#/Date
+      batchId:
+        $ref: ../schemas/common.yaml#/Id
+      collectedAt:
+        $ref: ../schemas/common.yaml#/Instant
+      itemId:
+        $ref: ../schemas/common.yaml#/Id
+      position:
+        type: integer
+        minimum: 1
+      title:
+        $ref: ../schemas/common.yaml#/Text
+      url:
+        $ref: ../schemas/common.yaml#/Url
+      summary:
+        $ref: ../schemas/common.yaml#/Text
+      imageUrl:
+        $ref: ../schemas/common.yaml#/Url
+      publishedAt:
+        $ref: ../schemas/common.yaml#/Instant
+      stockInfo:
+        $ref: ../schemas/news.yaml#/StockInfo
+      hasFullText:
+        const: true
+      fullText:
+        $ref: ../schemas/common.yaml#/Text
+    required:
+    - sourceId
+    - sourceName
+    - snapshotDate
+    - batchId
+    - collectedAt
+    - itemId
+    - position
+    - title
+    - url
+    - hasFullText
+    - fullText
+  - type: object
+    additionalProperties: false
+    properties:
+      sourceId:
+        $ref: ../schemas/common.yaml#/Id
+      sourceName:
+        $ref: ../schemas/common.yaml#/Text
+      snapshotDate:
+        $ref: ../schemas/common.yaml#/Date
+      batchId:
+        $ref: ../schemas/common.yaml#/Id
+      collectedAt:
+        $ref: ../schemas/common.yaml#/Instant
+      itemId:
+        $ref: ../schemas/common.yaml#/Id
+      position:
+        type: integer
+        minimum: 1
+      title:
+        $ref: ../schemas/common.yaml#/Text
+      url:
+        $ref: ../schemas/common.yaml#/Url
+      summary:
+        $ref: ../schemas/common.yaml#/Text
+      imageUrl:
+        $ref: ../schemas/common.yaml#/Url
+      publishedAt:
+        $ref: ../schemas/common.yaml#/Instant
+      stockInfo:
+        $ref: ../schemas/news.yaml#/StockInfo
+      hasFullText:
+        const: false
+    required:
+    - sourceId
+    - sourceName
+    - snapshotDate
+    - batchId
+    - collectedAt
+    - itemId
+    - position
+    - title
+    - url
+    - hasFullText
+  description: 正文仅在可用时返回。
+AvailableFeed:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      type: string
+      const: AVAILABLE
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+    sourceName:
+      $ref: ../schemas/common.yaml#/Text
+    snapshotDate:
+      $ref: ../schemas/common.yaml#/Date
+    batchId:
+      $ref: ../schemas/common.yaml#/Id
+    collectedAt:
+      $ref: ../schemas/common.yaml#/Instant
+    items:
+      type: array
+      items:
+        $ref: ../schemas/news.yaml#/FeedItem
+      minItems: 1
+  required:
+  - status
+  - sourceId
+  - sourceName
+  - snapshotDate
+  - batchId
+  - collectedAt
+  - items
+NoFeed:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      type: string
+      const: NO_DATA
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+  required:
+  - status
+  - sourceId
+FailedFeed:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      type: string
+      const: FAILED
+    sourceId:
+      $ref: ../schemas/common.yaml#/Id
+    error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum:
+          - FEED_READ_FAILED
+          - SOURCE_NOT_FOUND
+        message:
+          $ref: ../schemas/common.yaml#/Text
+        retryable:
+          type: boolean
+      required:
+      - code
+      - message
+      - retryable
+  required:
+  - status
+  - sourceId
+  - error
+LatestFeed:
+  oneOf:
+  - $ref: ../schemas/news.yaml#/AvailableFeed
+  - $ref: ../schemas/news.yaml#/NoFeed
+  - $ref: ../schemas/news.yaml#/FailedFeed
+HistoricalFeed:
+  oneOf:
+  - $ref: ../schemas/news.yaml#/AvailableFeed
+  - $ref: ../schemas/news.yaml#/NoFeed
+LatestFeeds:
+  type: object
+  additionalProperties: false
+  properties:
+    feeds:
+      type: array
+      items:
+        $ref: ../schemas/news.yaml#/LatestFeed
+      minItems: 1
+  required:
+  - feeds
+SearchPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/news.yaml#/NewsHit
+    nextCursor:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Id
+      - type: 'null'
+  required:
+  - items
+  - nextCursor

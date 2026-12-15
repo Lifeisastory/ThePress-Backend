@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentEvent",
+  "description": "SSE data 的 JSON 值。普通事件 sequence 等于进度版本，run.resync 为无序号控制信号。",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "run.started"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "step.started"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "label": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "stepId",
+            "label"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "step.completed"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "resultSummary": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "stepId",
+            "resultSummary"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "reference.added"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "$ref": "#/$defs/Reference"
+            }
+          },
+          "required": [
+            "reference"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "answer.delta"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "action.proposed"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "actionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "version": {
+              "$ref": "#/$defs/Version"
+            }
+          },
+          "required": [
+            "actionId",
+            "version"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "digest.created"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "digestId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "digestId"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "run.completed"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "run.failed"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "FAILED",
+                "LIMIT_EXCEEDED"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/RunReason"
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "run.stopped"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/RunReason"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload",
+        "sequence"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "run.resync"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "currentVersion": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "currentVersion"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "runId",
+        "occurredAt",
+        "payload"
+      ]
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$",
+      "description": "不透明标识，传入路径时编码为一个路径段。"
+    },
+    "Instant": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "UTC 时间点。"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "至少含一个非空白字符。"
+    },
+    "Url": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri"
+    },
+    "Reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "referenceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "sourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "sourceName": {
+          "$ref": "#/$defs/Text"
+        },
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "url": {
+          "$ref": "#/$defs/Url"
+        },
+        "collectedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "publishedAt": {
+          "$ref": "#/$defs/Instant"
+        },
+        "material": {
+          "type": "string",
+          "enum": [
+            "TITLE",
+            "SUMMARY",
+            "FULL_TEXT"
+          ]
+        },
+        "excerpt": {
+          "$ref": "#/$defs/Text"
+        },
+        "itemId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "referenceId",
+        "sourceId",
+        "sourceName",
+        "title",
+        "url",
+        "collectedAt",
+        "material",
+        "excerpt"
+      ],
+      "description": "执行时保存的证据片段，原条目失效后仍可读。"
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "对象的正整数版本。"
+    },
+    "ModelFailure": {
+      "type": "string",
+      "enum": [
+        "CONFIGURATION_INVALID",
+        "DEFAULT_UNAVAILABLE",
+        "CREDENTIAL_REMOVED",
+        "CREDENTIAL_INVALID",
+        "ENDPOINT_UNAUTHORIZED",
+        "CAPABILITY_UNSUPPORTED",
+        "PROVIDER_BALANCE_LOW",
+        "PROVIDER_UNAVAILABLE",
+        "TEMPORARY_RATE_LIMIT",
+        "QUOTA_RESERVED",
+        "SYSTEM_QUOTA_EXHAUSTED",
+        "ACCESS_REVOKED",
+        "MODEL_UNAVAILABLE",
+        "RESULT_UNKNOWN"
+      ]
+    },
+    "Date": {
+      "type": "string",
+      "format": "date",
+      "description": "北京时间自然日。"
+    },
+    "RunReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "MODEL_CONFIGURATION_INVALID",
+            "CALL_FAILED",
+            "TOOL_FAILED",
+            "STORAGE_FAILED",
+            "LIMIT_EXCEEDED",
+            "USER_STOPPED",
+            "SYSTEM_QUOTA_EXHAUSTED",
+            "QUOTA_RESERVED",
+            "INSUFFICIENT_MATERIAL",
+            "INTERRUPTED"
+          ]
+        },
+        "message": {
+          "$ref": "#/$defs/Text"
+        },
+        "modelReason": {
+          "$ref": "#/$defs/ModelFailure"
+        },
+        "quotaDate": {
+          "$ref": "#/$defs/Date"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ]
+    }
+  }
+}

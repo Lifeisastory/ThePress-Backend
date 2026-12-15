@@ -1,0 +1,11 @@
+{
+  "identity": {
+    "accountId": "acct_1",
+    "role": "USER"
+  },
+  "tokenType": "Bearer",
+  "accessToken": "illustrative-token-only",
+  "loggedInAt": "2026-12-16T00:00:00Z",
+  "idleExpiresAt": "2027-01-15T00:00:00Z",
+  "absoluteExpiresAt": "2027-03-16T00:00:00Z"
+}

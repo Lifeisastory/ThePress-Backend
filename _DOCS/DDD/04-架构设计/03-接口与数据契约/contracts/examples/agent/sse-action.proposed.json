@@ -1,0 +1,10 @@
+{
+  "type": "action.proposed",
+  "runId": "run_6",
+  "occurredAt": "2026-12-16T00:00:06Z",
+  "payload": {
+    "actionId": "act_1",
+    "version": 2
+  },
+  "sequence": 6
+}

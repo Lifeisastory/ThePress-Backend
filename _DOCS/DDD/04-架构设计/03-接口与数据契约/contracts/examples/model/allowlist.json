@@ -1,0 +1,12 @@
+{
+  "modelId": "model_1",
+  "credentialId": "system_key_1",
+  "name": "系统写作",
+  "enabled": true,
+  "audience": {
+    "mode": "SELECTED",
+    "accountIds": [
+      "acct_1"
+    ]
+  }
+}

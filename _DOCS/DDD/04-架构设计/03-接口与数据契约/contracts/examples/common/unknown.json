@@ -1,0 +1,9 @@
+{
+  "code": "OUTCOME_UNKNOWN",
+  "message": "无法核实原请求，请查询原操作",
+  "traceId": "tr_unknown",
+  "retryable": false,
+  "details": {
+    "outcome": "UNKNOWN"
+  }
+}

@@ -1,0 +1,661 @@
+openapi: 3.1.0
+info:
+  title: ThePress 后端 HTTP 接口
+  version: 1.0.0
+  description: 通过 HTTPS 访问。x-access 表示访问范围，x-use-cases 关联后端用例，x-user-activity 表示可否计入主动访问，x-recovery 规定写操作恢复语义。
+servers:
+- url: https://{host}/api/v1
+  variables:
+    host:
+      default: api.example.org
+      description: 部署时替换为实际 API 主机。
+tags:
+- name: BC01-资讯
+- name: BC02-智能助手
+- name: BC03-简报订阅
+- name: BC04-模型管理
+- name: BC05-身份与访问
+- name: BC06-通知
+paths:
+  /sources:
+    $ref: ./paths/news.yaml#/~1sources
+  /feeds/latest:
+    $ref: ./paths/news.yaml#/~1feeds~1latest
+  /sources/{sourceId}/feeds/{date}:
+    $ref: ./paths/news.yaml#/~1sources~1%7BsourceId%7D~1feeds~1%7Bdate%7D
+  /news/items/{itemId}:
+    $ref: ./paths/news.yaml#/~1news~1items~1%7BitemId%7D
+  /news/search:
+    $ref: ./paths/news.yaml#/~1news~1search
+  /me/source-order:
+    $ref: ./paths/news.yaml#/~1me~1source-order
+  /me/source-preferences/{sourceId}:
+    $ref: ./paths/news.yaml#/~1me~1source-preferences~1%7BsourceId%7D
+  /admin/sources:
+    $ref: ./paths/news.yaml#/~1admin~1sources
+  /admin/sources/{sourceId}:
+    $ref: ./paths/news.yaml#/~1admin~1sources~1%7BsourceId%7D
+  /admin/sources/{sourceId}/availability:
+    $ref: ./paths/news.yaml#/~1admin~1sources~1%7BsourceId%7D~1availability
+  /conversations:
+    $ref: ./paths/agent.yaml#/~1conversations
+  /conversations/{conversationId}:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D
+  /conversations/{conversationId}/model:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1model
+  /conversations/{conversationId}/messages:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1messages
+  /conversations/{conversationId}/turns/{turnId}/regenerate:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1regenerate
+  /conversations/{conversationId}/turns/{turnId}/selection:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1selection
+  /conversations/{conversationId}/turns/{turnId}/answers/{answerId}:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1answers~1%7BanswerId%7D
+  /conversations/{conversationId}/turns/{turnId}/answers/{answerId}/references:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1answers~1%7BanswerId%7D~1references
+  /runs/{runId}:
+    $ref: ./paths/agent.yaml#/~1runs~1%7BrunId%7D
+  /runs/{runId}/events:
+    $ref: ./paths/agent.yaml#/~1runs~1%7BrunId%7D~1events
+  /runs/{runId}/stop:
+    $ref: ./paths/agent.yaml#/~1runs~1%7BrunId%7D~1stop
+  /digests:
+    $ref: ./paths/agent.yaml#/~1digests
+  /digests/{digestId}:
+    $ref: ./paths/agent.yaml#/~1digests~1%7BdigestId%7D
+  /digests/{digestId}/references:
+    $ref: ./paths/agent.yaml#/~1digests~1%7BdigestId%7D~1references
+  /me/memories:
+    $ref: ./paths/agent.yaml#/~1me~1memories
+  /me/memories/{memoryId}:
+    $ref: ./paths/agent.yaml#/~1me~1memories~1%7BmemoryId%7D
+  /me/assistant-preferences:
+    $ref: ./paths/agent.yaml#/~1me~1assistant-preferences
+  /actions/{actionId}:
+    $ref: ./paths/agent.yaml#/~1actions~1%7BactionId%7D
+  /actions/{actionId}/result:
+    $ref: ./paths/agent.yaml#/~1actions~1%7BactionId%7D~1result
+  /actions/{actionId}/confirm:
+    $ref: ./paths/agent.yaml#/~1actions~1%7BactionId%7D~1confirm
+  /actions/{actionId}/cancel:
+    $ref: ./paths/agent.yaml#/~1actions~1%7BactionId%7D~1cancel
+  /subscription-templates:
+    $ref: ./paths/subscription.yaml#/~1subscription-templates
+  /subscriptions:
+    $ref: ./paths/subscription.yaml#/~1subscriptions
+  /subscriptions/{subscriptionId}:
+    $ref: ./paths/subscription.yaml#/~1subscriptions~1%7BsubscriptionId%7D
+  /subscription-actions/{actionId}:
+    $ref: ./paths/subscription.yaml#/~1subscription-actions~1%7BactionId%7D
+  /models:
+    $ref: ./paths/model.yaml#/~1models
+  /model-configurations:
+    $ref: ./paths/model.yaml#/~1model-configurations
+  /me/default-model:
+    $ref: ./paths/model.yaml#/~1me~1default-model
+  /me/model-quota:
+    $ref: ./paths/model.yaml#/~1me~1model-quota
+  /admin/models:
+    $ref: ./paths/model.yaml#/~1admin~1models
+  /admin/providers:
+    $ref: ./paths/model.yaml#/~1admin~1providers
+  /admin/providers/{providerId}:
+    $ref: ./paths/model.yaml#/~1admin~1providers~1%7BproviderId%7D
+  /admin/providers/{providerId}/availability:
+    $ref: ./paths/model.yaml#/~1admin~1providers~1%7BproviderId%7D~1availability
+  /admin/models/{modelId}:
+    $ref: ./paths/model.yaml#/~1admin~1models~1%7BmodelId%7D
+  /admin/models/{modelId}/availability:
+    $ref: ./paths/model.yaml#/~1admin~1models~1%7BmodelId%7D~1availability
+  /admin/default-model:
+    $ref: ./paths/model.yaml#/~1admin~1default-model
+  /admin/model-quota:
+    $ref: ./paths/model.yaml#/~1admin~1model-quota
+  /admin/accounts/{accountId}/model-quota:
+    $ref: ./paths/model.yaml#/~1admin~1accounts~1%7BaccountId%7D~1model-quota
+  /me/model-configurations:
+    $ref: ./paths/model.yaml#/~1me~1model-configurations
+  /me/model-configurations/{configurationId}:
+    $ref: ./paths/model.yaml#/~1me~1model-configurations~1%7BconfigurationId%7D
+  /me/model-configurations/test:
+    $ref: ./paths/model.yaml#/~1me~1model-configurations~1test
+  /me/model-credentials:
+    $ref: ./paths/model.yaml#/~1me~1model-credentials
+  /me/model-credentials/{credentialId}/key:
+    $ref: ./paths/model.yaml#/~1me~1model-credentials~1%7BcredentialId%7D~1key
+  /me/model-credentials/{credentialId}:
+    $ref: ./paths/model.yaml#/~1me~1model-credentials~1%7BcredentialId%7D
+  /me/model-credentials/{credentialId}/endpoint-consent:
+    $ref: ./paths/model.yaml#/~1me~1model-credentials~1%7BcredentialId%7D~1endpoint-consent
+  /me/model-configurations/{configurationId}/availability:
+    $ref: ./paths/model.yaml#/~1me~1model-configurations~1%7BconfigurationId%7D~1availability
+  /me/model-configurations/{configurationId}/removal-impact:
+    $ref: ./paths/model.yaml#/~1me~1model-configurations~1%7BconfigurationId%7D~1removal-impact
+  /me/model-credentials/{credentialId}/availability:
+    $ref: ./paths/model.yaml#/~1me~1model-credentials~1%7BcredentialId%7D~1availability
+  /me/model-credentials/{credentialId}/removal-impact:
+    $ref: ./paths/model.yaml#/~1me~1model-credentials~1%7BcredentialId%7D~1removal-impact
+  /admin/model-configurations:
+    $ref: ./paths/model.yaml#/~1admin~1model-configurations
+  /admin/model-configurations/{configurationId}:
+    $ref: ./paths/model.yaml#/~1admin~1model-configurations~1%7BconfigurationId%7D
+  /admin/model-configurations/test:
+    $ref: ./paths/model.yaml#/~1admin~1model-configurations~1test
+  /admin/model-credentials:
+    $ref: ./paths/model.yaml#/~1admin~1model-credentials
+  /admin/model-credentials/{credentialId}/key:
+    $ref: ./paths/model.yaml#/~1admin~1model-credentials~1%7BcredentialId%7D~1key
+  /admin/model-credentials/{credentialId}:
+    $ref: ./paths/model.yaml#/~1admin~1model-credentials~1%7BcredentialId%7D
+  /admin/model-configurations/{configurationId}/availability:
+    $ref: ./paths/model.yaml#/~1admin~1model-configurations~1%7BconfigurationId%7D~1availability
+  /admin/model-configurations/{configurationId}/removal-impact:
+    $ref: ./paths/model.yaml#/~1admin~1model-configurations~1%7BconfigurationId%7D~1removal-impact
+  /admin/model-credentials/{credentialId}/availability:
+    $ref: ./paths/model.yaml#/~1admin~1model-credentials~1%7BcredentialId%7D~1availability
+  /admin/model-credentials/{credentialId}/removal-impact:
+    $ref: ./paths/model.yaml#/~1admin~1model-credentials~1%7BcredentialId%7D~1removal-impact
+  /auth/verification-codes:
+    $ref: ./paths/identity.yaml#/~1auth~1verification-codes
+  /auth/register:
+    $ref: ./paths/identity.yaml#/~1auth~1register
+  /auth/login:
+    $ref: ./paths/identity.yaml#/~1auth~1login
+  /auth/logout:
+    $ref: ./paths/identity.yaml#/~1auth~1logout
+  /auth/session:
+    $ref: ./paths/identity.yaml#/~1auth~1session
+  /me:
+    $ref: ./paths/identity.yaml#/~1me
+  /me/password:
+    $ref: ./paths/identity.yaml#/~1me~1password
+  /auth/password-reset:
+    $ref: ./paths/identity.yaml#/~1auth~1password-reset
+  /me/notification-preferences:
+    $ref: ./paths/notification.yaml#/~1me~1notification-preferences
+  /me/notification-device:
+    $ref: ./paths/notification.yaml#/~1me~1notification-device
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: 单个不透明令牌，由服务端核对账号、会话、期限及凭据绑定。
+  schemas:
+    Id:
+      $ref: ./schemas/common.yaml#/Id
+    Text:
+      $ref: ./schemas/common.yaml#/Text
+    Instant:
+      $ref: ./schemas/common.yaml#/Instant
+    Date:
+      $ref: ./schemas/common.yaml#/Date
+    Url:
+      $ref: ./schemas/common.yaml#/Url
+    Version:
+      $ref: ./schemas/common.yaml#/Version
+    Confirmed:
+      $ref: ./schemas/common.yaml#/Confirmed
+    Detail:
+      $ref: ./schemas/common.yaml#/Detail
+    SourceScope:
+      $ref: ./schemas/common.yaml#/SourceScope
+    ModelChoice:
+      $ref: ./schemas/common.yaml#/ModelChoice
+    ValidationIssue:
+      $ref: ./schemas/common.yaml#/ValidationIssue
+    ErrorDetails:
+      $ref: ./schemas/common.yaml#/ErrorDetails
+    ApiError:
+      $ref: ./schemas/common.yaml#/ApiError
+    Source:
+      $ref: ./schemas/news.yaml#/Source
+    SourceCatalog:
+      $ref: ./schemas/news.yaml#/SourceCatalog
+    SourceOrder:
+      $ref: ./schemas/news.yaml#/SourceOrder
+    SourcePreference:
+      $ref: ./schemas/news.yaml#/SourcePreference
+    SourceRegistration:
+      $ref: ./schemas/news.yaml#/SourceRegistration
+    SourcePatch:
+      $ref: ./schemas/news.yaml#/SourcePatch
+    Enabled:
+      $ref: ./schemas/news.yaml#/Enabled
+    ManagedSource:
+      $ref: ./schemas/news.yaml#/ManagedSource
+    ManagedSources:
+      $ref: ./schemas/news.yaml#/ManagedSources
+    DecimalString:
+      $ref: ./schemas/news.yaml#/DecimalString
+    StockInfo:
+      $ref: ./schemas/news.yaml#/StockInfo
+    FeedItem:
+      $ref: ./schemas/news.yaml#/FeedItem
+    NewsHit:
+      $ref: ./schemas/news.yaml#/NewsHit
+    NewsDetail:
+      $ref: ./schemas/news.yaml#/NewsDetail
+    AvailableFeed:
+      $ref: ./schemas/news.yaml#/AvailableFeed
+    NoFeed:
+      $ref: ./schemas/news.yaml#/NoFeed
+    FailedFeed:
+      $ref: ./schemas/news.yaml#/FailedFeed
+    LatestFeed:
+      $ref: ./schemas/news.yaml#/LatestFeed
+    HistoricalFeed:
+      $ref: ./schemas/news.yaml#/HistoricalFeed
+    LatestFeeds:
+      $ref: ./schemas/news.yaml#/LatestFeeds
+    SearchPage:
+      $ref: ./schemas/news.yaml#/SearchPage
+    Email:
+      $ref: ./schemas/identity.yaml#/Email
+    NewPassword:
+      $ref: ./schemas/identity.yaml#/NewPassword
+    VerificationCode:
+      $ref: ./schemas/identity.yaml#/VerificationCode
+    Nickname:
+      $ref: ./schemas/identity.yaml#/Nickname
+    CodeRequest:
+      $ref: ./schemas/identity.yaml#/CodeRequest
+    CodeReceipt:
+      $ref: ./schemas/identity.yaml#/CodeReceipt
+    Registration:
+      $ref: ./schemas/identity.yaml#/Registration
+    AccountCreated:
+      $ref: ./schemas/identity.yaml#/AccountCreated
+    Login:
+      $ref: ./schemas/identity.yaml#/Login
+    Identity:
+      $ref: ./schemas/identity.yaml#/Identity
+    Session:
+      $ref: ./schemas/identity.yaml#/Session
+    Profile:
+      $ref: ./schemas/identity.yaml#/Profile
+    ProfilePatch:
+      $ref: ./schemas/identity.yaml#/ProfilePatch
+    PasswordChange:
+      $ref: ./schemas/identity.yaml#/PasswordChange
+    PasswordReset:
+      $ref: ./schemas/identity.yaml#/PasswordReset
+    ModelCapabilities:
+      $ref: ./schemas/model.yaml#/ModelCapabilities
+    ProviderInput:
+      $ref: ./schemas/model.yaml#/ProviderInput
+    ProviderPatch:
+      $ref: ./schemas/model.yaml#/ProviderPatch
+    Provider:
+      $ref: ./schemas/model.yaml#/Provider
+    CatalogModel:
+      $ref: ./schemas/model.yaml#/CatalogModel
+    ModelInput:
+      $ref: ./schemas/model.yaml#/ModelInput
+    ModelPatch:
+      $ref: ./schemas/model.yaml#/ModelPatch
+    ModelCatalog:
+      $ref: ./schemas/model.yaml#/ModelCatalog
+    EndpointConsent:
+      $ref: ./schemas/model.yaml#/EndpointConsent
+    Secret:
+      $ref: ./schemas/model.yaml#/Secret
+    PersonalKeyInput:
+      $ref: ./schemas/model.yaml#/PersonalKeyInput
+    SystemKeyInput:
+      $ref: ./schemas/model.yaml#/SystemKeyInput
+    KeyReplacement:
+      $ref: ./schemas/model.yaml#/KeyReplacement
+    Rename:
+      $ref: ./schemas/model.yaml#/Rename
+    CredentialInfo:
+      $ref: ./schemas/model.yaml#/CredentialInfo
+    CredentialList:
+      $ref: ./schemas/model.yaml#/CredentialList
+    Audience:
+      $ref: ./schemas/model.yaml#/Audience
+    PersonalConfigurationInput:
+      $ref: ./schemas/model.yaml#/PersonalConfigurationInput
+    SystemConfigurationInput:
+      $ref: ./schemas/model.yaml#/SystemConfigurationInput
+    PersonalConfigPatch:
+      $ref: ./schemas/model.yaml#/PersonalConfigPatch
+    SystemConfigPatch:
+      $ref: ./schemas/model.yaml#/SystemConfigPatch
+    ModelFailure:
+      $ref: ./schemas/model.yaml#/ModelFailure
+    TestOutcome:
+      $ref: ./schemas/model.yaml#/TestOutcome
+    RecentTest:
+      $ref: ./schemas/model.yaml#/RecentTest
+    PersonalConfiguration:
+      $ref: ./schemas/model.yaml#/PersonalConfiguration
+    SystemConfiguration:
+      $ref: ./schemas/model.yaml#/SystemConfiguration
+    PersonalConfigurations:
+      $ref: ./schemas/model.yaml#/PersonalConfigurations
+    SystemConfigurations:
+      $ref: ./schemas/model.yaml#/SystemConfigurations
+    Choice:
+      $ref: ./schemas/model.yaml#/Choice
+    Choices:
+      $ref: ./schemas/model.yaml#/Choices
+    ConfigurationRef:
+      $ref: ./schemas/model.yaml#/ConfigurationRef
+    DefaultChoice:
+      $ref: ./schemas/model.yaml#/DefaultChoice
+    PersonalTest:
+      $ref: ./schemas/model.yaml#/PersonalTest
+    SystemTest:
+      $ref: ./schemas/model.yaml#/SystemTest
+    PersonalImpact:
+      $ref: ./schemas/model.yaml#/PersonalImpact
+    SystemImpact:
+      $ref: ./schemas/model.yaml#/SystemImpact
+    QuotaPolicy:
+      $ref: ./schemas/model.yaml#/QuotaPolicy
+    QuotaUsage:
+      $ref: ./schemas/model.yaml#/QuotaUsage
+    AnswerStyle:
+      $ref: ./schemas/agent.yaml#/AnswerStyle
+    AssistantPreferences:
+      $ref: ./schemas/agent.yaml#/AssistantPreferences
+    AssistantPatch:
+      $ref: ./schemas/agent.yaml#/AssistantPatch
+    Memory:
+      $ref: ./schemas/agent.yaml#/Memory
+    MemoryInput:
+      $ref: ./schemas/agent.yaml#/MemoryInput
+    Memories:
+      $ref: ./schemas/agent.yaml#/Memories
+    Range:
+      $ref: ./schemas/agent.yaml#/Range
+    DigestRequest:
+      $ref: ./schemas/agent.yaml#/DigestRequest
+    DigestRequirements:
+      $ref: ./schemas/agent.yaml#/DigestRequirements
+    Coverage:
+      $ref: ./schemas/agent.yaml#/Coverage
+    Reference:
+      $ref: ./schemas/agent.yaml#/Reference
+    References:
+      $ref: ./schemas/agent.yaml#/References
+    DigestSummary:
+      $ref: ./schemas/agent.yaml#/DigestSummary
+    DigestPage:
+      $ref: ./schemas/agent.yaml#/DigestPage
+    Digest:
+      $ref: ./schemas/agent.yaml#/Digest
+    FirstQuestion:
+      $ref: ./schemas/agent.yaml#/FirstQuestion
+    FollowUp:
+      $ref: ./schemas/agent.yaml#/FollowUp
+    Regeneration:
+      $ref: ./schemas/agent.yaml#/Regeneration
+    VersionSelection:
+      $ref: ./schemas/agent.yaml#/VersionSelection
+    ConversationTitle:
+      $ref: ./schemas/agent.yaml#/ConversationTitle
+    AcceptedTurn:
+      $ref: ./schemas/agent.yaml#/AcceptedTurn
+    AcceptedDigest:
+      $ref: ./schemas/agent.yaml#/AcceptedDigest
+    RunStatus:
+      $ref: ./schemas/agent.yaml#/RunStatus
+    Step:
+      $ref: ./schemas/agent.yaml#/Step
+    ActualModel:
+      $ref: ./schemas/agent.yaml#/ActualModel
+    RunReason:
+      $ref: ./schemas/agent.yaml#/RunReason
+    Run:
+      $ref: ./schemas/agent.yaml#/Run
+    Answer:
+      $ref: ./schemas/agent.yaml#/Answer
+    Turn:
+      $ref: ./schemas/agent.yaml#/Turn
+    ConversationSummary:
+      $ref: ./schemas/agent.yaml#/ConversationSummary
+    ConversationPage:
+      $ref: ./schemas/agent.yaml#/ConversationPage
+    Conversation:
+      $ref: ./schemas/agent.yaml#/Conversation
+    ActionRevision:
+      $ref: ./schemas/agent.yaml#/ActionRevision
+    ActionVersion:
+      $ref: ./schemas/agent.yaml#/ActionVersion
+    ActionConfirmation:
+      $ref: ./schemas/agent.yaml#/ActionConfirmation
+    ActionKind:
+      $ref: ./schemas/agent.yaml#/ActionKind
+    ActionCard:
+      $ref: ./schemas/agent.yaml#/ActionCard
+    ConfirmedOutcome:
+      $ref: ./schemas/agent.yaml#/ConfirmedOutcome
+    PendingOutcome:
+      $ref: ./schemas/agent.yaml#/PendingOutcome
+    ActionResult:
+      $ref: ./schemas/agent.yaml#/ActionResult
+    Schedule:
+      $ref: ./schemas/subscription.yaml#/Schedule
+    SearchFilter:
+      $ref: ./schemas/subscription.yaml#/SearchFilter
+    SubscriptionTemplate:
+      $ref: ./schemas/subscription.yaml#/SubscriptionTemplate
+    Templates:
+      $ref: ./schemas/subscription.yaml#/Templates
+    SubscriptionInput:
+      $ref: ./schemas/subscription.yaml#/SubscriptionInput
+    Subscription:
+      $ref: ./schemas/subscription.yaml#/Subscription
+    Subscriptions:
+      $ref: ./schemas/subscription.yaml#/Subscriptions
+    SubscriptionReceipt:
+      $ref: ./schemas/subscription.yaml#/SubscriptionReceipt
+    SubscriptionResult:
+      $ref: ./schemas/subscription.yaml#/SubscriptionResult
+    NotificationPreferences:
+      $ref: ./schemas/notification.yaml#/NotificationPreferences
+    NotificationPatch:
+      $ref: ./schemas/notification.yaml#/NotificationPatch
+    DeviceRegistration:
+      $ref: ./schemas/notification.yaml#/DeviceRegistration
+    DeviceStatus:
+      $ref: ./schemas/notification.yaml#/DeviceStatus
+  responses:
+    Error400:
+      description: 请求格式或参数无效。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - INVALID_REQUEST
+                  - INVALID_CURSOR
+    Error401:
+      description: 需要有效身份或凭据错误。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+        WWW-Authenticate:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - SESSION_REQUIRED
+                  - SESSION_INVALID
+                  - INVALID_CREDENTIALS
+    Error403:
+      description: 权限不足。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - FORBIDDEN
+    Error404:
+      description: 目标不存在或不可访问。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - RESOURCE_UNAVAILABLE
+    Error409:
+      description: 状态、版本或标识冲突。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - STATE_CONFLICT
+                  - VERSION_CONFLICT
+                  - REQUEST_CONFLICT
+                  - ACTION_CONFLICT
+                  - CURSOR_INVALIDATED
+                  - RUN_BUSY
+                  - TEMPLATE_ALREADY_SUBSCRIBED
+                  - IMPACT_CHANGED
+                  - ENDPOINT_CHANGED
+                  - EMAIL_UNAVAILABLE
+    Error410:
+      description: 公开条目不可用或本人卡片已过期。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - NEWS_ITEM_GONE
+                  - ACTION_EXPIRED
+    Error422:
+      description: 未满足业务条件。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - RULE_VIOLATION
+                  - INVALID_VERIFICATION_CODE
+                  - PASSWORD_REJECTED
+                  - MODEL_CONFIGURATION_INVALID
+                  - CAPABILITY_UNSUPPORTED
+                  - CREDENTIAL_UNAVAILABLE
+    Error429:
+      description: 频率或系统额度受限。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 0
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - RATE_LIMITED
+                  - SYSTEM_QUOTA_EXHAUSTED
+    Error500:
+      description: 内部处理失败。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - INTERNAL_ERROR
+    Error503:
+      description: 服务暂不可用或结果待核实。
+      headers:
+        Cache-Control:
+          description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+          schema:
+            type: string
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 0
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/ApiError'
+            - properties:
+                code:
+                  enum:
+                  - DEPENDENCY_UNAVAILABLE
+                  - SEARCH_UNAVAILABLE
+                  - IMPACT_UNAVAILABLE
+                  - QUOTA_RESERVED
+                  - PROVIDER_UNAVAILABLE
+                  - OUTCOME_UNKNOWN

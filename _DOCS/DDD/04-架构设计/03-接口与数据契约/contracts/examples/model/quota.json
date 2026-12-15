@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-16",
+  "used": 8,
+  "reserved": 2,
+  "pendingVerification": 1,
+  "policySource": "GLOBAL",
+  "mode": "LIMITED",
+  "limit": 10,
+  "available": 0
+}

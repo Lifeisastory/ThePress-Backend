@@ -1,0 +1,9 @@
+{
+  "code": "VERSION_CONFLICT",
+  "message": "请重新核对已调整的内容",
+  "traceId": "tr_version",
+  "retryable": false,
+  "details": {
+    "currentVersion": 2
+  }
+}

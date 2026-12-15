@@ -1,0 +1,75 @@
+NotificationPreferences:
+  type: object
+  additionalProperties: false
+  properties:
+    digests:
+      type: boolean
+    alerts:
+      type: boolean
+    preview:
+      type: boolean
+  required:
+  - digests
+  - alerts
+  - preview
+  description: 无设置时依次为 true、true、false。
+NotificationPatch:
+  type: object
+  additionalProperties: false
+  properties:
+    digests:
+      type: boolean
+    alerts:
+      type: boolean
+    preview:
+      type: boolean
+  minProperties: 1
+DeviceRegistration:
+  type: object
+  additionalProperties: false
+  properties:
+    pushToken:
+      type: string
+      minLength: 1
+      writeOnly: true
+    permission:
+      type: string
+      enum:
+      - GRANTED
+      - DENIED
+      - UNKNOWN
+    previousVersion:
+      $ref: ../schemas/common.yaml#/Version
+  required:
+  - pushToken
+  - permission
+DeviceStatus:
+  type: object
+  additionalProperties: false
+  properties:
+    registration:
+      type: string
+      enum:
+      - ACTIVE
+      - INACTIVE
+      - UNREGISTERED
+      - UNKNOWN
+    permission:
+      type: string
+      enum:
+      - GRANTED
+      - DENIED
+      - UNKNOWN
+    eligible:
+      type: string
+      enum:
+      - 'YES'
+      - 'NO'
+      - UNKNOWN
+    associationVersion:
+      $ref: ../schemas/common.yaml#/Version
+  required:
+  - registration
+  - permission
+  - eligible
+  description: 未登记可无版本。状态仅反映当前登录实例的设备资格。

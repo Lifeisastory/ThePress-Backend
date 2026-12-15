@@ -1,0 +1,451 @@
+/auth/verification-codes:
+  post:
+    tags:
+    - BC05-身份与访问
+    operationId: requestEmailCode
+    summary: 请求邮箱验证码
+    description: 找回密码使用一致的请求结果，未注册、限额及投递情况不得泄露账号存在性。
+    security: []
+    x-access: PUBLIC
+    x-user-activity: false
+    x-use-cases:
+    - BC05-CMD06
+    x-recovery: 不自动重发。按签发限制重新申请，新码替换同用途旧码。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/identity.yaml#/CodeRequest
+          examples:
+            code-request:
+              externalValue: ../examples/identity/code-request.json
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/identity.yaml#/CodeReceipt
+            examples:
+              code-received:
+                externalValue: ../examples/identity/code-received.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '429':
+        $ref: ../openapi.yaml#/components/responses/Error429
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/auth/register:
+  post:
+    tags:
+    - BC05-身份与访问
+    operationId: registerAccount
+    summary: 注册普通账号
+    description: 注册普通账号。
+    security: []
+    x-access: PUBLIC
+    x-user-activity: false
+    x-use-cases:
+    - BC05-CMD01
+    x-recovery: 先尝试正常登录，不盲目重复消费验证码。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/identity.yaml#/Registration
+    responses:
+      '201':
+        description: 资源已创建
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/identity.yaml#/AccountCreated
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/auth/login:
+  post:
+    tags:
+    - BC05-身份与访问
+    operationId: signIn
+    summary: 登录或替换本实例会话
+    description: 登录或替换本实例会话。
+    security: []
+    x-access: PUBLIC
+    x-user-activity: false
+    x-use-cases:
+    - BC05-CMD02
+    x-recovery: 每次成功都建立新会话。响应丢失后须重新认证，旧令牌可能已失效。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/identity.yaml#/Login
+          examples:
+            login:
+              externalValue: ../examples/identity/login.json
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/identity.yaml#/Session
+            examples:
+              session:
+                externalValue: ../examples/identity/session.json
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/auth/logout:
+  post:
+    tags:
+    - BC05-身份与访问
+    operationId: signOut
+    summary: 退出当前会话
+    description: 退出当前会话。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC05-CMD03
+    x-recovery: 只结束原会话，旧凭据失效返回 401，不使用新会话代为重试。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/auth/session:
+  get:
+    tags:
+    - BC05-身份与访问
+    operationId: getCurrentIdentity
+    summary: 查询登录身份
+    description: 只核对当前账号与角色，不更新最近活动。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC05-QRY01
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/identity.yaml#/Identity
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        description: 需要有效身份或凭据错误。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          WWW-Authenticate:
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - SESSION_REQUIRED
+                    - SESSION_INVALID
+            examples:
+              identity-expired:
+                externalValue: ../examples/identity/expired.json
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me:
+  get:
+    tags:
+    - BC05-身份与访问
+    operationId: getProfile
+    summary: 查询当前身份和个人资料
+    description: 查询当前身份和个人资料。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC05-QRY01
+    - BC05-QRY02
+    responses:
+      '200':
+        description: 操作完成或查询成功
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/identity.yaml#/Profile
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        description: 需要有效身份或凭据错误。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+          WWW-Authenticate:
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: ../schemas/common.yaml#/ApiError
+              - properties:
+                  code:
+                    enum:
+                    - SESSION_REQUIRED
+                    - SESSION_INVALID
+            examples:
+              identity-expired:
+                externalValue: ../examples/identity/expired.json
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+    parameters:
+    - name: X-Access-Mode
+      in: header
+      required: false
+      schema:
+        type: string
+        enum:
+        - INTERACTIVE
+        - BACKGROUND
+      description: 缺省为 BACKGROUND。仅服务端核实的本人主动访问可计入活动。
+  patch:
+    tags:
+    - BC05-身份与访问
+    operationId: updateProfile
+    summary: 修改本人资料
+    description: 修改本人资料。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC05-CMD04
+    x-recovery: 以 getProfile 读取现状，仅重新提交仍需更新的字段。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/identity.yaml#/ProfilePatch
+          examples:
+            clear-avatar:
+              externalValue: ../examples/identity/clear-avatar.json
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+  delete:
+    tags:
+    - BC05-身份与访问
+    operationId: closeAccount
+    summary: 确认注销本人账号
+    description: 确认注销本人账号。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: false
+    x-use-cases:
+    - BC05-CMD05
+    x-recovery: 停止使用原会话。401 本身不能证明注销成功，禁止对重新注册的新账号重放。
+    parameters:
+    - name: X-Confirm
+      in: header
+      required: true
+      schema:
+        $ref: ../schemas/common.yaml#/Confirmed
+      description: 显式确认当前目标。
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/me/password:
+  put:
+    tags:
+    - BC05-身份与访问
+    operationId: changePassword
+    summary: 凭原密码改密
+    description: 凭原密码改密。
+    security:
+    - bearerAuth: []
+    x-access: USER
+    x-user-activity: true
+    x-use-cases:
+    - BC05-CMD07
+    x-recovery: 不自动重试，按当前有效密码重新认证。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/identity.yaml#/PasswordChange
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Error401
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
+/auth/password-reset:
+  post:
+    tags:
+    - BC05-身份与访问
+    operationId: resetPassword
+    summary: 通过邮箱验证码重置密码
+    description: 通过邮箱验证码重置密码。
+    security: []
+    x-access: PUBLIC
+    x-user-activity: false
+    x-use-cases:
+    - BC05-CMD08
+    x-recovery: 不重放验证码。先用新密码登录，必要时重新申请。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/identity.yaml#/PasswordReset
+    responses:
+      '204':
+        description: 操作完成，无响应体
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+      '400':
+        $ref: ../openapi.yaml#/components/responses/Error400
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Error409
+      '422':
+        $ref: ../openapi.yaml#/components/responses/Error422
+      '500':
+        $ref: ../openapi.yaml#/components/responses/Error500
+      '503':
+        $ref: ../openapi.yaml#/components/responses/Error503
