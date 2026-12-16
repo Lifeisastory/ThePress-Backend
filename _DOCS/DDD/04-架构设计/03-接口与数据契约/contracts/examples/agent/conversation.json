@@ -1,0 +1,52 @@
+{
+  "conversationId": "conv_1",
+  "contextVersion": 2,
+  "title": "图书馆开放时间",
+  "updatedAt": "2026-12-16T00:00:07Z",
+  "activeRunId": null,
+  "modelChoice": {
+    "mode": "FOLLOW_DEFAULT"
+  },
+  "turns": [
+    {
+      "turnId": "turn_1",
+      "question": "市图书馆周五几点闭馆？",
+      "itemIds": [
+        "article_31"
+      ],
+      "run": {
+        "runId": "run_1",
+        "progressVersion": 7,
+        "status": "COMPLETED",
+        "steps": [
+          {
+            "stepId": "st_1",
+            "label": "检索本地资讯",
+            "status": "COMPLETED",
+            "resultSummary": "采用一条报道"
+          }
+        ],
+        "references": [
+          {
+            "referenceId": "ref_1",
+            "sourceId": "city",
+            "sourceName": "城市新闻",
+            "title": "城市图书馆延长开放时间",
+            "url": "https://news.example.org/library",
+            "collectedAt": "2026-12-16T00:00:00Z",
+            "material": "FULL_TEXT",
+            "excerpt": "市图书馆周五将开放至晚上九点。",
+            "itemId": "article_31"
+          }
+        ],
+        "output": "周五开放至晚上九点。",
+        "actionIds": [],
+        "model": {
+          "providerId": "p1",
+          "modelId": "model_1",
+          "name": "示例模型"
+        }
+      }
+    }
+  ]
+}

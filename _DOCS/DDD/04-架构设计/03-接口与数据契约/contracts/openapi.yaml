@@ -45,14 +45,8 @@ paths:
     $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1model
   /conversations/{conversationId}/messages:
     $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1messages
-  /conversations/{conversationId}/turns/{turnId}/regenerate:
-    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1regenerate
-  /conversations/{conversationId}/turns/{turnId}/selection:
-    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1selection
-  /conversations/{conversationId}/turns/{turnId}/answers/{answerId}:
-    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1answers~1%7BanswerId%7D
-  /conversations/{conversationId}/turns/{turnId}/answers/{answerId}/references:
-    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1answers~1%7BanswerId%7D~1references
+  /conversations/{conversationId}/turns/{turnId}/references:
+    $ref: ./paths/agent.yaml#/~1conversations~1%7BconversationId%7D~1turns~1%7BturnId%7D~1references
   /runs/{runId}:
     $ref: ./paths/agent.yaml#/~1runs~1%7BrunId%7D
   /runs/{runId}/events:
@@ -391,10 +385,6 @@ components:
       $ref: ./schemas/agent.yaml#/FirstQuestion
     FollowUp:
       $ref: ./schemas/agent.yaml#/FollowUp
-    Regeneration:
-      $ref: ./schemas/agent.yaml#/Regeneration
-    VersionSelection:
-      $ref: ./schemas/agent.yaml#/VersionSelection
     ConversationTitle:
       $ref: ./schemas/agent.yaml#/ConversationTitle
     AcceptedTurn:
@@ -411,8 +401,6 @@ components:
       $ref: ./schemas/agent.yaml#/RunReason
     Run:
       $ref: ./schemas/agent.yaml#/Run
-    Answer:
-      $ref: ./schemas/agent.yaml#/Answer
     Turn:
       $ref: ./schemas/agent.yaml#/Turn
     ConversationSummary:

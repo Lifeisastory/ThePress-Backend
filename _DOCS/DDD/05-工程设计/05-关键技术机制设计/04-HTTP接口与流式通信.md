@@ -105,7 +105,7 @@ func writeFrame(w http.ResponseWriter, kind string, sequence *int64, data []byte
 | `updateSource` | `PATCH /admin/sources/{sourceId}` | CMD02 | ADMIN ★ | 204 400 401 403 404 409 422 500 503 |
 | `setSourceAvailability` | `PUT /admin/sources/{sourceId}/availability` | CMD03、CMD04 | ADMIN ★ | 204 400 401 403 404 409 422 500 503 |
 
-### BC02-智能助手 · 30 个操作
+### BC02-智能助手 · 27 个操作
 
 [agent 路径定义](../../04-架构设计/03-接口与数据契约/contracts/paths/agent.yaml)
 
@@ -118,10 +118,7 @@ func writeFrame(w http.ResponseWriter, kind string, sequence *int64, data []byte
 | `deleteConversation` | `DELETE /conversations/{conversationId}` | CMD03 | USER ★ | 204 400 401 404 409 422 500 503 |
 | `setConversationModel` | `PUT /conversations/{conversationId}/model` | CMD04 | USER ★ | 204 400 401 404 409 422 500 503 |
 | `submitQuestion` | `POST /conversations/{conversationId}/messages` | CMD05 | USER ★ | 202 400 401 404 409 422 500 503 |
-| `regenerateAnswer` | `POST /conversations/{conversationId}/turns/{turnId}/regenerate` | CMD07 | USER ★ | 202 400 401 404 409 422 500 503 |
-| `selectAnswer` | `PUT /conversations/{conversationId}/turns/{turnId}/selection` | CMD08 | USER ★ | 204 400 401 404 409 422 500 503 |
-| `getAnswer` | `GET /conversations/{conversationId}/turns/{turnId}/answers/{answerId}` | QRY03 | USER ★ | 200 400 401 404 500 503 |
-| `getAnswerReferences` | `GET /conversations/{conversationId}/turns/{turnId}/answers/{answerId}/references` | QRY05 | USER | 200 400 401 404 500 503 |
+| `getAnswerReferences` | `GET /conversations/{conversationId}/turns/{turnId}/references` | QRY05 | USER | 200 400 401 404 500 503 |
 | `getRun` | `GET /runs/{runId}` | QRY04 | USER | 200 400 401 404 500 503 |
 | `streamRun` | `GET /runs/{runId}/events` | QRY04 | USER | 200 204 400 401 404 409 500 503 |
 | `stopRun` | `POST /runs/{runId}/stop` | CMD06 | USER ★ | 200 400 401 404 409 422 500 503 |

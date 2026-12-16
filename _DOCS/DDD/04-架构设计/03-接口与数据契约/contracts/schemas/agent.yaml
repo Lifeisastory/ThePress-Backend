@@ -318,6 +318,9 @@ FollowUp:
   properties:
     requestId:
       $ref: ../schemas/common.yaml#/Id
+    expectedContextVersion:
+      $ref: ../schemas/common.yaml#/Version
+      description: 本次提问所依据的会话详情版本。原请求重发须保持原值。
     question:
       $ref: ../schemas/common.yaml#/Text
     itemIds:
@@ -329,22 +332,7 @@ FollowUp:
   required:
   - requestId
   - question
-Regeneration:
-  type: object
-  additionalProperties: false
-  properties:
-    requestId:
-      $ref: ../schemas/common.yaml#/Id
-  required:
-  - requestId
-VersionSelection:
-  type: object
-  additionalProperties: false
-  properties:
-    answerId:
-      $ref: ../schemas/common.yaml#/Id
-  required:
-  - answerId
+  - expectedContextVersion
 ConversationTitle:
   type: object
   additionalProperties: false
@@ -365,14 +353,11 @@ AcceptedTurn:
       $ref: ../schemas/common.yaml#/Id
     turnId:
       $ref: ../schemas/common.yaml#/Id
-    answerId:
-      $ref: ../schemas/common.yaml#/Id
   required:
   - requestId
   - runId
   - conversationId
   - turnId
-  - answerId
 AcceptedDigest:
   type: object
   additionalProperties: false
@@ -511,69 +496,6 @@ Run:
       required:
       - reason
   description: output 是当前已保存的完整可见前缀，初值为空字符串。
-Answer:
-  type: object
-  additionalProperties: false
-  properties:
-    runId:
-      $ref: ../schemas/common.yaml#/Id
-    status:
-      $ref: ../schemas/agent.yaml#/RunStatus
-    progressVersion:
-      type: integer
-      minimum: 0
-    steps:
-      type: array
-      items:
-        $ref: ../schemas/agent.yaml#/Step
-    output:
-      type: string
-    references:
-      type: array
-      items:
-        $ref: ../schemas/agent.yaml#/Reference
-    model:
-      $ref: ../schemas/agent.yaml#/ActualModel
-    reason:
-      $ref: ../schemas/agent.yaml#/RunReason
-    actionIds:
-      type: array
-      items:
-        $ref: ../schemas/common.yaml#/Id
-    digestId:
-      $ref: ../schemas/common.yaml#/Id
-    coverage:
-      $ref: ../schemas/agent.yaml#/Coverage
-    answerId:
-      $ref: ../schemas/common.yaml#/Id
-    turnId:
-      $ref: ../schemas/common.yaml#/Id
-  required:
-  - runId
-  - status
-  - progressVersion
-  - steps
-  - output
-  - references
-  - actionIds
-  - answerId
-  - turnId
-  if:
-    properties:
-      status:
-        type: string
-        enum:
-        - FAILED
-        - STOPPED
-        - LIMIT_EXCEEDED
-  then:
-    required:
-    - reason
-  else:
-    not:
-      required:
-      - reason
-  description: 仅实际调用过才有 model。
 Turn:
   type: object
   additionalProperties: false
@@ -582,19 +504,20 @@ Turn:
       $ref: ../schemas/common.yaml#/Id
     question:
       $ref: ../schemas/common.yaml#/Text
-    selectedAnswerId:
-      anyOf:
-      - $ref: ../schemas/common.yaml#/Id
-      - type: 'null'
-    answers:
+    itemIds:
       type: array
       items:
-        $ref: ../schemas/agent.yaml#/Answer
+        $ref: ../schemas/common.yaml#/Id
+      minItems: 1
+      uniqueItems: true
+      description: 本轮提问明确指定的原条目标识，未指定时省略。
+    run:
+      $ref: ../schemas/agent.yaml#/Run
+      description: 本轮唯一执行。output 为可见内容，未完成轮次的片段不进入后续上下文。
   required:
   - turnId
   - question
-  - selectedAnswerId
-  - answers
+  - run
 ConversationSummary:
   type: object
   additionalProperties: false
@@ -635,6 +558,9 @@ Conversation:
   properties:
     conversationId:
       $ref: ../schemas/common.yaml#/Id
+    contextVersion:
+      $ref: ../schemas/common.yaml#/Version
+      description: 首轮建立时为 1，后续新轮次建立和完整回答首次生效各加 1。与执行进度和标题更新无关。
     title:
       $ref: ../schemas/common.yaml#/Text
     updatedAt:
@@ -647,10 +573,12 @@ Conversation:
       $ref: ../schemas/common.yaml#/ModelChoice
     turns:
       type: array
+      minItems: 1
       items:
         $ref: ../schemas/agent.yaml#/Turn
   required:
   - conversationId
+  - contextVersion
   - title
   - updatedAt
   - activeRunId

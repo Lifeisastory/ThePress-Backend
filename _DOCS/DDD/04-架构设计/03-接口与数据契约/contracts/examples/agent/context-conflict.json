@@ -1,0 +1,9 @@
+{
+  "code": "VERSION_CONFLICT",
+  "message": "会话已有新内容，请刷新后核对问题。",
+  "traceId": "tr_context",
+  "retryable": false,
+  "details": {
+    "currentVersion": 4
+  }
+}
