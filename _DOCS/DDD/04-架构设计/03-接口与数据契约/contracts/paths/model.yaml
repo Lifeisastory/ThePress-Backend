@@ -1651,6 +1651,10 @@
         application/json:
           schema:
             $ref: ../schemas/model.yaml#/SystemConfigPatch
+          example:
+            audience:
+              mode: SELECTED
+              accountIds: []
     responses:
       '204':
         description: 操作完成，无响应体

@@ -246,6 +246,7 @@ CredentialList:
   required:
   - items
 Audience:
+  description: ALL 向全部有效账号开放。SELECTED 仅向名单内的有效账号开放，accountIds 必填且可为空。空名单表示无人获权，启停不改变授权范围。
   oneOf:
   - type: object
     additionalProperties: false
@@ -265,7 +266,7 @@ Audience:
         type: array
         items:
           $ref: ../schemas/common.yaml#/Id
-        minItems: 1
+        minItems: 0
         uniqueItems: true
     required:
     - mode
@@ -317,7 +318,7 @@ SystemConfigurationInput:
   - modelId
   - credentialId
   - enabled
-  description: 省略 audience 时默认全部有效账号。
+  description: 创建时省略 audience 默认 ALL，显式指定 SELECTED 和空名单时无人获权。
 PersonalConfigPatch:
   type: object
   additionalProperties: false
@@ -330,6 +331,7 @@ PersonalConfigPatch:
       $ref: ../schemas/common.yaml#/Id
   minProperties: 1
 SystemConfigPatch:
+  description: 省略 audience 时保留原范围。提供时整体替换，SELECTED 和空名单表示清空授权。
   type: object
   additionalProperties: false
   properties:
