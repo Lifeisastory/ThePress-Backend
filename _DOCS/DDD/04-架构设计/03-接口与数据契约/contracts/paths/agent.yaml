@@ -856,7 +856,7 @@
     - BC02-智能助手
     operationId: listMemories
     summary: 查询长期记忆
-    description: 查询长期记忆。
+    description: 返回本人当前已保存的记忆。新增、更正或删除提交后即可查询最新结果。
     security:
     - bearerAuth: []
     x-access: USER
@@ -905,7 +905,7 @@
     - BC02-智能助手
     operationId: createMemory
     summary: 确认新增记忆
-    description: 确认新增记忆。
+    description: 确认后保存。此后开始的任务可以使用新记忆，已开始的任务不补取。
     security:
     - bearerAuth: []
     x-access: USER
@@ -949,7 +949,7 @@
     - BC02-智能助手
     operationId: updateMemory
     summary: 确认修改记忆
-    description: 确认修改记忆。
+    description: 提交后查询可见新内容。此后开始的任务使用更新后的记忆，已开始的任务仍可能向模型供应商发送原内容。
     security:
     - bearerAuth: []
     x-access: USER
@@ -1000,7 +1000,7 @@
     - BC02-智能助手
     operationId: deleteMemory
     summary: 确认删除记忆
-    description: 确认删除记忆。
+    description: 提交后列表不再显示该项，此后开始的任务不再选取该项。已开始的任务仍可能向模型供应商发送此前读取的内容。
     security:
     - bearerAuth: []
     x-access: USER
