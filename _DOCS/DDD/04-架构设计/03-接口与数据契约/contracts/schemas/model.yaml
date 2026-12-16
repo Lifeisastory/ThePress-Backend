@@ -30,12 +30,9 @@ ProviderInput:
       $ref: ../schemas/common.yaml#/Text
     endpoint:
       $ref: ../schemas/common.yaml#/Url
-    enabled:
-      type: boolean
   required:
   - name
   - endpoint
-  - enabled
 ProviderPatch:
   type: object
   additionalProperties: false
@@ -100,14 +97,11 @@ ModelInput:
       $ref: ../schemas/common.yaml#/Text
     capabilities:
       $ref: ../schemas/model.yaml#/ModelCapabilities
-    enabled:
-      type: boolean
   required:
   - providerId
   - name
   - upstreamName
   - capabilities
-  - enabled
 ModelPatch:
   type: object
   additionalProperties: false
@@ -311,14 +305,11 @@ SystemConfigurationInput:
       $ref: ../schemas/common.yaml#/Id
     audience:
       $ref: ../schemas/model.yaml#/Audience
-    enabled:
-      type: boolean
   required:
   - name
   - modelId
   - credentialId
-  - enabled
-  description: 创建时省略 audience 默认 ALL，显式指定 SELECTED 和空名单时无人获权。
+  description: 创建时停用。省略 audience 时开放范围默认为 ALL，显式指定 SELECTED 和空名单时无人获权。
 PersonalConfigPatch:
   type: object
   additionalProperties: false

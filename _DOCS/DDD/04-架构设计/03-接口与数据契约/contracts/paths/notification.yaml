@@ -82,7 +82,7 @@
     - BC06-通知
     operationId: getDeviceStatus
     summary: 读取当前登录实例接收状态
-    description: 只读取当前登录在本实例上的登记。ACTIVE 返回原 recipientTag，重复查询不生成新标识。
+    description: 仅查询当前登录。ACTIVE 和 INACTIVE 均返回本次登录的最新关联版本，仅 ACTIVE 返回接收标识。查询不轮换版本或标识。
     security:
     - bearerAuth: []
     x-access: USER
@@ -104,6 +104,22 @@
             examples:
               active:
                 externalValue: ../examples/notification/device.json
+              inactive:
+                value:
+                  registration: INACTIVE
+                  permission: UNKNOWN
+                  associationVersion: 3
+                  eligible: 'NO'
+              unregistered:
+                value:
+                  registration: UNREGISTERED
+                  permission: UNKNOWN
+                  eligible: 'NO'
+              unknown:
+                value:
+                  registration: UNKNOWN
+                  permission: UNKNOWN
+                  eligible: UNKNOWN
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -117,14 +133,14 @@
     - BC06-通知
     operationId: registerDevice
     summary: 登记或更新当前实例
-    description: 从会话确定实例。首次登记、新登录或停用后重新登记时生成随机 recipientTag。同一有效登记更新须匹配 previousVersion，凭据或权限变化保留 recipientTag。
+    description: 从会话确定实例。首次登记及新登录省略 previousVersion。同一登录更新或停用后重新登记须匹配当前版本，缺少、过时或不适用的版本返回 409 VERSION_CONFLICT。更新时保留 recipientTag，首次登记、新登录或停用后重新登记时生成新标识。
     security:
     - bearerAuth: []
     x-access: USER
     x-user-activity: false
     x-use-cases:
     - BC06-CMD02
-    x-recovery: 读取 getDeviceStatus，取回当前有效登记的接收标识。确需更新时按当前会话及最新关联版本更新，不重放旧凭据。
+    x-recovery: 读取 getDeviceStatus。ACTIVE 取回版本及接收标识，INACTIVE 取回停用后的版本。确需更新或重新登记时携带对应版本。UNREGISTERED 首次登记省略版本，UNKNOWN 等待重查。不重放旧凭据。
     requestBody:
       required: true
       content:
@@ -134,9 +150,19 @@
           examples:
             registration:
               externalValue: ../examples/notification/registration.json
+            update:
+              value:
+                pushToken: example-push-updated
+                permission: GRANTED
+                previousVersion: 2
+            reactivate:
+              value:
+                pushToken: example-push-renewed
+                permission: GRANTED
+                previousVersion: 3
     responses:
       '200':
-        description: 操作完成或查询成功
+        description: 登记已保存，返回当前有效关联的新版本和接收标识。
         headers:
           Cache-Control:
             description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
@@ -145,7 +171,11 @@
         content:
           application/json:
             schema:
-              $ref: ../schemas/notification.yaml#/DeviceStatus
+              allOf:
+              - $ref: ../schemas/notification.yaml#/DeviceStatus
+              - properties:
+                  registration:
+                    const: ACTIVE
             examples:
               device:
                 externalValue: ../examples/notification/device.json
@@ -166,14 +196,14 @@
     - BC06-通知
     operationId: deactivateDevice
     summary: 按原关联版本停用当前实例
-    description: 按原关联版本停用当前实例，同时作废匹配的通知接收标识。
+    description: 按当前登录的有效关联版本停用，清除推送凭据和通知接收标识。停用后的新版本由 getDeviceStatus 返回。
     security:
     - bearerAuth: []
     x-access: USER
     x-user-activity: false
     x-use-cases:
     - BC06-CMD03
-    x-recovery: 查询 getDeviceStatus，过时版本不能停用新的关联。
+    x-recovery: 查询 getDeviceStatus。INACTIVE 或 UNREGISTERED 无需再停用，UNKNOWN 等待重查。不得用新版本重放针对旧关联的停用请求。
     parameters:
     - name: X-Association-Version
       in: header

@@ -489,7 +489,7 @@
     - BC02-智能助手
     operationId: streamRun
     summary: 订阅执行增量
-    description: 只读。先核对版本并建立订阅，无法补齐时发送 run.resync 后结束。已同步至终态返回 204。
+    description: 只读。请求进度超前时在建立事件流前返回 409，无法补齐时发送 run.resync 后结束。已同步至终态返回 204。
     security:
     - bearerAuth: []
     x-access: USER
@@ -508,7 +508,7 @@
       schema:
         type: integer
         minimum: 0
-      description: 已取得的 progressVersion，省略按 0。
+      description: 已取得的 progressVersion，没有 Last-Event-ID 时采用此值，两者都省略时按 0。
     - name: Last-Event-ID
       in: header
       required: false
@@ -551,7 +551,42 @@
       '404':
         $ref: ../openapi.yaml#/components/responses/Error404
       '409':
-        $ref: ../openapi.yaml#/components/responses/Error409
+        description: 请求进度超前。建立事件流前返回当前进度版本，尚无增量时为 0。
+        headers:
+          Cache-Control:
+            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code, message, traceId, retryable, details]
+              properties:
+                code:
+                  type: string
+                  const: VERSION_CONFLICT
+                message:
+                  $ref: ../schemas/common.yaml#/Text
+                traceId:
+                  $ref: ../schemas/common.yaml#/Id
+                retryable:
+                  type: boolean
+                details:
+                  type: object
+                  additionalProperties: false
+                  required: [currentVersion]
+                  properties:
+                    currentVersion:
+                      $ref: ../schemas/agent.yaml#/Run/properties/progressVersion
+            example:
+              code: VERSION_CONFLICT
+              message: 请求的进度版本超前，请重新读取执行进度
+              traceId: tr_progress_ahead
+              retryable: false
+              details:
+                currentVersion: 0
       '500':
         $ref: ../openapi.yaml#/components/responses/Error500
       '503':
@@ -608,7 +643,7 @@
     - BC02-智能助手
     operationId: generateDigest
     summary: 快捷生成独立简报
-    description: 按账号默认执行。会话内请求简报复用当轮执行。
+    description: 按账号默认模型受理独立执行。原账号凭回执中的 runId 查询进度、订阅增量或中止任务。会话内请求简报复用当轮执行。
     security:
     - bearerAuth: []
     x-access: USER
@@ -651,7 +686,7 @@
     - BC02-智能助手
     operationId: listDigests
     summary: 列出历史简报
-    description: 列出历史简报。
+    description: 列出当前账号已保存且未删除的简报，不列出生成任务。
     security:
     - bearerAuth: []
     x-access: USER
@@ -1048,7 +1083,7 @@
     - BC02-智能助手
     operationId: getAssistantPreferences
     summary: 查询助手偏好
-    description: 查询助手偏好。
+    description: 逐项返回个人选择，跟随系统默认的项返回 null。尚无个人设置时四项均为 null。
     security:
     - bearerAuth: []
     x-access: USER
@@ -1067,6 +1102,12 @@
           application/json:
             schema:
               $ref: ../schemas/agent.yaml#/AssistantPreferences
+            example:
+              topics: []
+              defaultSources: null
+              defaultDetail: null
+              answerStyle:
+                preset: CONCISE
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -1080,7 +1121,7 @@
     - BC02-智能助手
     operationId: updateAssistantPreferences
     summary: 更新助手偏好
-    description: 更新助手偏好。
+    description: 仅修改提交的偏好项。null 清除该项个人设置，空主题数组表示明确选择没有关注主题。
     security:
     - bearerAuth: []
     x-access: USER
@@ -1094,6 +1135,9 @@
         application/json:
           schema:
             $ref: ../schemas/agent.yaml#/AssistantPatch
+          example:
+            topics: []
+            defaultDetail: null
     responses:
       '204':
         description: 操作完成，无响应体
@@ -1120,7 +1164,7 @@
     - BC02-智能助手
     operationId: getAction
     summary: 读取原操作卡片
-    description: 读取原操作卡片。
+    description: 读取卡片内容和当前状态。确证未受理后状态为 NOT_ACCEPTED，原授权不可再次使用。
     security:
     - bearerAuth: []
     x-access: USER
@@ -1217,7 +1261,7 @@
     - BC02-智能助手
     operationId: getActionResult
     summary: 查询操作原结果
-    description: 查询操作原结果。
+    description: 只读查询原操作结果。NOT_ACCEPTED 表示已排除迟到受理并结束核实，UNKNOWN 表示证据不足。
     security:
     - bearerAuth: []
     x-access: USER
@@ -1242,6 +1286,9 @@
           application/json:
             schema:
               $ref: ../schemas/agent.yaml#/ActionResult
+            examples:
+              confirm-not-accepted:
+                externalValue: ../examples/agent/confirm-not-accepted.json
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -1258,14 +1305,14 @@
     - BC02-智能助手
     operationId: confirmAction
     summary: 确认并交付指定版本
-    description: 明确成功或拒绝返回 200，已确认但尚待交付或核实返回 202。
+    description: 成功、明确拒绝或确证未受理返回 200，已确认但尚待交付或核实返回 202。
     security:
     - bearerAuth: []
     x-access: USER
     x-user-activity: true
     x-use-cases:
     - BC02-CMD18
-    x-recovery: 按 actionId 查 getActionResult，未知时等待。相同确认只返回原进度，不再次变更。
+    x-recovery: 按 actionId 查 getActionResult，未知时等待。相同确认只返回原进度或终态，确证未受理时返回 200 和 NOT_ACCEPTED，不再次交付。
     parameters:
     - name: actionId
       in: path
@@ -1283,7 +1330,7 @@
               externalValue: ../examples/agent/confirm.json
     responses:
       '200':
-        description: 操作完成或查询成功
+        description: 返回已确认操作的终态。重复确认不再次交付。
         headers:
           Cache-Control:
             description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
@@ -1296,6 +1343,8 @@
             examples:
               confirm-success:
                 externalValue: ../examples/agent/confirm-success.json
+              confirm-not-accepted:
+                externalValue: ../examples/agent/confirm-not-accepted.json
       '202':
         description: 已受理
         headers:
@@ -1338,7 +1387,7 @@
               agent-version:
                 externalValue: ../examples/agent/version.json
       '410':
-        description: 公开条目不可用或本人卡片已过期。
+        description: 已确认归属本人的操作卡片过期。
         headers:
           Cache-Control:
             description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。

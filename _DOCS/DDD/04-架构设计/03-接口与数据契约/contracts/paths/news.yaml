@@ -146,7 +146,7 @@
     - BC01-资讯
     operationId: getNewsItem
     summary: 读取原批次条目详情
-    description: 已覆盖或清理的原条目返回 410。正文补齐后表示验证器必须变化。
+    description: 未知、已覆盖或已清理的条目均返回 404 RESOURCE_UNAVAILABLE。仅原条目仍存在时比较 ETag，正文补齐后 ETag 必须变化。
     security: []
     x-access: PUBLIC
     x-user-activity: false
@@ -198,25 +198,6 @@
         $ref: ../openapi.yaml#/components/responses/Error400
       '404':
         $ref: ../openapi.yaml#/components/responses/Error404
-      '410':
-        description: 公开条目不可用或本人卡片已过期。
-        headers:
-          Cache-Control:
-            description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
-            schema:
-              type: string
-        content:
-          application/json:
-            schema:
-              allOf:
-              - $ref: ../schemas/common.yaml#/ApiError
-              - properties:
-                  code:
-                    enum:
-                    - NEWS_ITEM_GONE
-            examples:
-              news-gone:
-                externalValue: ../examples/news/gone.json
       '500':
         $ref: ../openapi.yaml#/components/responses/Error500
       '503':

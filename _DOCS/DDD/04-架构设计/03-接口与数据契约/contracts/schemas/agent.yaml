@@ -660,6 +660,7 @@ ActionCard:
       - VERIFYING
       - SUCCEEDED
       - REJECTED
+      - NOT_ACCEPTED
   required:
   - actionId
   - version
@@ -670,7 +671,7 @@ ActionCard:
   - proposedAt
   - expiresAt
   - status
-  description: 展示原目标、确认内容和影响。授权仅引用已保存版本。
+  description: 展示原目标、确认内容和影响。授权仅引用已保存版本。NOT_ACCEPTED 表示本次操作未生效且已排除迟到受理，核实已结束。
 ConfirmedOutcome:
   oneOf:
   - type: object
@@ -703,6 +704,17 @@ ConfirmedOutcome:
     - actionId
     - status
     - summary
+  - type: object
+    additionalProperties: false
+    properties:
+      actionId:
+        $ref: ../schemas/common.yaml#/Id
+      status:
+        type: string
+        const: NOT_ACCEPTED
+    required:
+    - actionId
+    - status
 PendingOutcome:
   type: object
   additionalProperties: false
@@ -731,7 +743,6 @@ ActionResult:
         - CANCELED
         - EXPIRED
         - UNKNOWN
-        - NOT_ACCEPTED
     required:
     - actionId
     - status

@@ -40,6 +40,7 @@ DeviceRegistration:
       - UNKNOWN
     previousVersion:
       $ref: ../schemas/common.yaml#/Version
+      description: 同一登录更新有效登记或重新登记已停用的关联时，必须携带当前 associationVersion。首次登记或新登录时省略。
   required:
   - pushToken
   - permission
@@ -68,6 +69,7 @@ DeviceStatus:
       - UNKNOWN
     associationVersion:
       $ref: ../schemas/common.yaml#/Version
+      description: 当前登录最近一次写入的关联版本。停用时也分配新版本。
     recipientTag:
       type: string
       minLength: 32
@@ -78,15 +80,23 @@ DeviceStatus:
   - registration
   - permission
   - eligible
-  if:
-    properties:
-      registration:
-        const: ACTIVE
-  then:
-    required:
-    - recipientTag
-  else:
-    not:
-      required:
-      - recipientTag
-  description: 仅反映本人当前登录实例的登记，未登记可无版本。仅 ACTIVE 返回接收标识，不能用它认证或授权。
+  allOf:
+  - if:
+      properties:
+        registration:
+          enum: [ACTIVE, INACTIVE]
+    then:
+      required: [associationVersion]
+    else:
+      not:
+        required: [associationVersion]
+  - if:
+      properties:
+        registration:
+          const: ACTIVE
+    then:
+      required: [recipientTag]
+    else:
+      not:
+        required: [recipientTag]
+  description: 仅返回本实例当前登录的登记状态。INACTIVE 表示当前登录保留停用记录。无本次登录的记录时为 UNREGISTERED，无法核实时为 UNKNOWN。权限和接收资格不决定版本与接收标识是否返回。

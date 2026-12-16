@@ -548,7 +548,7 @@ components:
                   - ENDPOINT_CHANGED
                   - EMAIL_UNAVAILABLE
     Error410:
-      description: 公开条目不可用或本人卡片已过期。
+      description: 已确认归属本人的操作卡片过期。
       headers:
         Cache-Control:
           description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
@@ -562,7 +562,6 @@ components:
             - properties:
                 code:
                   enum:
-                  - NEWS_ITEM_GONE
                   - ACTION_EXPIRED
     Error422:
       description: 未满足业务条件。

@@ -289,7 +289,7 @@
     - BC04-模型管理
     operationId: registerModel
     summary: 登记模型
-    description: 登记模型。
+    description: 登记模型时由服务端设为停用。请求不接受 enabled，启用请调用 setModelAvailability。
     security:
     - bearerAuth: []
     x-access: ADMIN
@@ -305,7 +305,7 @@
             $ref: ../schemas/model.yaml#/ModelInput
     responses:
       '201':
-        description: 资源已创建
+        description: 资源已创建，初始状态为停用。
         headers:
           Cache-Control:
             description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
@@ -314,7 +314,11 @@
         content:
           application/json:
             schema:
-              $ref: ../schemas/model.yaml#/CatalogModel
+              allOf:
+              - $ref: ../schemas/model.yaml#/CatalogModel
+              - properties:
+                  enabled:
+                    const: false
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -335,7 +339,7 @@
     - BC04-模型管理
     operationId: registerProvider
     summary: 登记供应商
-    description: 登记供应商。
+    description: 登记供应商时由服务端设为停用。请求不接受 enabled，启用请调用 setProviderAvailability。
     security:
     - bearerAuth: []
     x-access: ADMIN
@@ -351,7 +355,7 @@
             $ref: ../schemas/model.yaml#/ProviderInput
     responses:
       '201':
-        description: 资源已创建
+        description: 资源已创建，初始状态为停用。
         headers:
           Cache-Control:
             description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
@@ -360,7 +364,11 @@
         content:
           application/json:
             schema:
-              $ref: ../schemas/model.yaml#/Provider
+              allOf:
+              - $ref: ../schemas/model.yaml#/Provider
+              - properties:
+                  enabled:
+                    const: false
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -1582,7 +1590,7 @@
     - BC04-模型管理
     operationId: createSystemConfiguration
     summary: 创建系统配置
-    description: 创建系统配置。
+    description: 创建系统配置时由服务端设为停用。请求不接受 enabled，启用请调用 setSystemConfigurationAvailability。
     security:
     - bearerAuth: []
     x-access: ADMIN
@@ -1601,7 +1609,7 @@
               externalValue: ../examples/model/allowlist.json
     responses:
       '201':
-        description: 资源已创建
+        description: 资源已创建，初始状态为停用。
         headers:
           Cache-Control:
             description: 个人响应及错误为 no-store。允许重新验证的公开表示使用 public, no-cache。
@@ -1610,7 +1618,11 @@
         content:
           application/json:
             schema:
-              $ref: ../schemas/model.yaml#/SystemConfiguration
+              allOf:
+              - $ref: ../schemas/model.yaml#/SystemConfiguration
+              - properties:
+                  enabled:
+                    const: false
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
