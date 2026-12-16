@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PushMessage",
-  "description": "发送前核对预览与资格。配置异常仅在原异常持续时有效，其他类型在 expiresAt 失效。",
+  "description": "发送前核对预览与资格。配置异常说明本期失败，其他类型在 expiresAt 失效。不同订阅执行的提醒使用不同 notificationId。",
   "oneOf": [
     {
       "type": "object",

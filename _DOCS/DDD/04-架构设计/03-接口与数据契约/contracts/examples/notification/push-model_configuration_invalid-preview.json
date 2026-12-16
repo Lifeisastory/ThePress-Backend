@@ -6,7 +6,7 @@
   "issuedAt": "2026-12-16T00:00:00Z",
   "display": {
     "subscriptionName": "城市早报",
-    "target": "个人默认模型",
-    "reason": "需要重新选择配置"
+    "target": "早报专用模型",
+    "reason": "本期执行时所选配置已停用"
   }
 }
