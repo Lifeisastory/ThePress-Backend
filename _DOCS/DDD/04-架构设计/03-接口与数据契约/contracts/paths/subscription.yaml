@@ -86,14 +86,14 @@
     - BC03-简报订阅
     operationId: createSubscription
     summary: 确认创建订阅
-    description: 成功返回原创建回执，模板冲突通过 details.subscriptionId 标明已有订阅。
+    description: 同一账号以原 actionId 和完整输入提交同一操作，至多创建一份。已有成功返回原创建回执，已有拒绝返回原结论。异参返回 409 ACTION_CONFLICT。已确证未受理的原标识返回 409 STATE_CONFLICT 和 details.outcome=NOT_ACCEPTED。模板冲突通过 details.subscriptionId 标明已有订阅。首次处理 SELECTED 时核对指定来源是否均已登记。存在未登记来源则拒绝创建，返回 422 RULE_VIOLATION。无法核对时返回 503 DEPENDENCY_UNAVAILABLE。ALL 留到每期首次检索时确定。
     security:
     - bearerAuth: []
     x-access: USER
     x-user-activity: true
     x-use-cases:
     - BC03-CMD01
-    x-recovery: 按 actionId 查询 getSubscriptionResult。未知时只核实，重复交付同一操作只返回原结论。
+    x-recovery: 按原 actionId 查询 getSubscriptionResult。PROCESSING 等待，UNKNOWN 时仅本人可手动重试，沿用原 actionId 和完整请求体。禁止自动重发或换标识重试。
     requestBody:
       required: true
       content:
@@ -224,14 +224,14 @@
     - BC03-简报订阅
     operationId: cancelSubscription
     summary: 确认取消订阅
-    description: 确认取消订阅。
+    description: 按原订阅标识、X-Action-Id 和 X-Confirm 核对同一操作。已有成功返回原取消回执，已有拒绝返回原结论。换目标或操作类型返回 409 ACTION_CONFLICT。已确证未受理的原标识返回 409 STATE_CONFLICT 和 details.outcome=NOT_ACCEPTED。
     security:
     - bearerAuth: []
     x-access: USER
     x-user-activity: true
     x-use-cases:
     - BC03-CMD02
-    x-recovery: 按 actionId 查询 getSubscriptionResult。未知时只核实，重复交付同一操作只返回原结论。
+    x-recovery: 按原 actionId 查询 getSubscriptionResult。PROCESSING 等待，UNKNOWN 时仅本人可手动重试，沿用原 subscriptionId、X-Action-Id 和 X-Confirm。禁止自动重发或换标识重试。
     parameters:
     - name: subscriptionId
       in: path
@@ -285,7 +285,7 @@
     - BC03-简报订阅
     operationId: getSubscriptionResult
     summary: 核实本人创建或取消操作
-    description: 应用层按当前账号限定为本人直接操作的原结果，未知不等于未受理。不得传入目标账号。
+    description: 只读本人直接操作的原结果，不接受目标账号。已知仍在处理时返回 PROCESSING，等待后重查。无记录且无法确认处理中时返回 200 和 UNKNOWN。仅 UNKNOWN 可由本人按原标识和完整输入手动重试。NOT_ACCEPTED 已禁止迟到受理。
     security:
     - bearerAuth: []
     x-access: USER
@@ -315,6 +315,20 @@
                 externalValue: ../examples/subscription/replay.json
               unknown:
                 externalValue: ../examples/subscription/unknown.json
+              processing:
+                value:
+                  actionId: cancel_1
+                  status: PROCESSING
+              not-accepted:
+                value:
+                  actionId: cancel_1
+                  status: NOT_ACCEPTED
+              rejected:
+                value:
+                  actionId: create_2
+                  status: REJECTED
+                  reason: 该模板已订阅
+                  existingSubscriptionId: sub_1
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':

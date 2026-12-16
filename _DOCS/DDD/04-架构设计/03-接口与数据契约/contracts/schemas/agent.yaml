@@ -100,7 +100,20 @@ Memories:
   required:
   - items
   - nextCursor
-Range:
+DigestDateRange:
+  type: object
+  additionalProperties: false
+  description: 主动简报按北京时间快照日期检索，包含起止两日。单日使用相同日期，from 不得晚于 to。
+  properties:
+    from:
+      $ref: ../schemas/common.yaml#/Date
+    to:
+      $ref: ../schemas/common.yaml#/Date
+  required:
+  - from
+  - to
+SubscriptionTimeRange:
+  description: 订阅的原计划采集区间。start 早于 end，包含起点、排除终点。
   type: object
   additionalProperties: false
   properties:
@@ -112,6 +125,7 @@ Range:
   - start
   - end
 DigestRequest:
+  description: range 指定快照日期。省略时采用要求中明确的日期，未指定日期则取首次受理的北京时间当天。相对日期以该日为基准，重放沿用原执行。
   type: object
   additionalProperties: false
   properties:
@@ -122,7 +136,7 @@ DigestRequest:
     sources:
       $ref: ../schemas/common.yaml#/SourceScope
     range:
-      $ref: ../schemas/agent.yaml#/Range
+      $ref: ../schemas/agent.yaml#/DigestDateRange
     detail:
       $ref: ../schemas/common.yaml#/Detail
   required:
@@ -137,7 +151,10 @@ DigestRequirements:
     sources:
       $ref: ../schemas/common.yaml#/SourceScope
     range:
-      $ref: ../schemas/agent.yaml#/Range
+      description: 会话和快捷简报使用实际确定的快照日期，订阅简报使用原计划采集区间。
+      oneOf:
+      - $ref: ../schemas/agent.yaml#/DigestDateRange
+      - $ref: ../schemas/agent.yaml#/SubscriptionTimeRange
     detail:
       $ref: ../schemas/common.yaml#/Detail
   required:
@@ -293,6 +310,22 @@ Digest:
   - requirements
   - coverage
   - references
+  if:
+    properties:
+      origin:
+        const: SUBSCRIPTION
+  then:
+    properties:
+      requirements:
+        properties:
+          range:
+            $ref: ../schemas/agent.yaml#/SubscriptionTimeRange
+  else:
+    properties:
+      requirements:
+        properties:
+          range:
+            $ref: ../schemas/agent.yaml#/DigestDateRange
 FirstQuestion:
   type: object
   additionalProperties: false
@@ -428,7 +461,6 @@ RunReason:
       - USER_STOPPED
       - SYSTEM_QUOTA_EXHAUSTED
       - QUOTA_RESERVED
-      - INSUFFICIENT_MATERIAL
       - INTERRUPTED
     message:
       $ref: ../schemas/common.yaml#/Text
@@ -468,8 +500,10 @@ Run:
       type: array
       items:
         $ref: ../schemas/common.yaml#/Id
+      description: 本次执行提出的卡片标识。执行完成后按标识读取卡片最新状态，手动编辑不改写原执行。
     digestId:
       $ref: ../schemas/common.yaml#/Id
+      description: 仅在已独立保存正式简报时返回。是否仍可查看以 getDigest 为准。
     coverage:
       $ref: ../schemas/agent.yaml#/Coverage
   required:
@@ -495,7 +529,12 @@ Run:
     not:
       required:
       - reason
-  description: output 是当前已保存的完整可见前缀，初值为空字符串。
+  dependentSchemas:
+    digestId:
+      properties:
+        status:
+          const: COMPLETED
+  description: output 为已保存的可见输出，初值为空字符串。主动简报无候选、分析后无相关内容或资料不足时，以 COMPLETED 和非空 output 说明结果，省略 digestId 和 reason。
 Turn:
   type: object
   additionalProperties: false
@@ -513,7 +552,7 @@ Turn:
       description: 本轮提问明确指定的原条目标识，未指定时省略。
     run:
       $ref: ../schemas/agent.yaml#/Run
-      description: 本轮唯一执行。output 为可见内容，未完成轮次的片段不进入后续上下文。
+      description: 本轮唯一执行。执行完成后若仍有有效待确认卡片，本轮等待用户处理。只有本轮结束后才能再次提问。
   required:
   - turnId
   - question
@@ -569,6 +608,7 @@ Conversation:
       anyOf:
       - $ref: ../schemas/common.yaml#/Id
       - type: 'null'
+      description: 仅表示仍待执行或执行中的任务。等待用户处理卡片时为 null，须核对末轮 run.actionIds 关联的卡片。
     modelChoice:
       $ref: ../schemas/common.yaml#/ModelChoice
     turns:
@@ -584,17 +624,65 @@ Conversation:
   - activeRunId
   - modelChoice
   - turns
+SubscriptionActionFields:
+  type: object
+  additionalProperties: false
+  description: 创建订阅的完整可编辑内容。模板身份由后端保留。回溯时长显示实际值，省略 filter 表示没有明确筛选条件。
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Text
+    prompt:
+      $ref: ../schemas/common.yaml#/Text
+    sources:
+      $ref: ../schemas/common.yaml#/SourceScope
+    filter:
+      $ref: ../schemas/subscription.yaml#/SearchFilter
+    schedule:
+      $ref: ../schemas/subscription.yaml#/Schedule
+    modelChoice:
+      $ref: ../schemas/common.yaml#/ModelChoice
+    detail:
+      $ref: ../schemas/common.yaml#/Detail
+    lookbackSeconds:
+      type: integer
+      minimum: 1
+  required: [name, prompt, sources, schedule, modelChoice, detail, lookbackSeconds]
+DefaultModelActionFields:
+  type: object
+  additionalProperties: false
+  properties:
+    configurationId:
+      $ref: ../schemas/common.yaml#/Id
+  required: [configurationId]
+MemoryActionFields:
+  type: object
+  additionalProperties: false
+  properties:
+    text:
+      $ref: ../schemas/common.yaml#/Text
+  required: [text]
+ActionFields:
+  description: 与原操作类型匹配的一组字段。保存时整体替换本次拟变更的字段，不执行目标操作。
+  oneOf:
+  - $ref: ../schemas/news.yaml#/SourceOrder
+  - $ref: ../schemas/news.yaml#/SourcePreference
+  - $ref: ../schemas/agent.yaml#/SubscriptionActionFields
+  - $ref: ../schemas/agent.yaml#/DefaultModelActionFields
+  - $ref: ../schemas/notification.yaml#/NotificationPatch
+  - $ref: ../schemas/agent.yaml#/MemoryActionFields
+  - $ref: ../schemas/agent.yaml#/AssistantPatch
 ActionRevision:
+  description: 用所见版本和原操作允许的完整表单保存手动修改。内容经后端校验，修改不代表确认。
   type: object
   additionalProperties: false
   properties:
     version:
       $ref: ../schemas/common.yaml#/Version
-    instruction:
-      $ref: ../schemas/common.yaml#/Text
+    fields:
+      $ref: ../schemas/agent.yaml#/ActionFields
   required:
   - version
-  - instruction
+  - fields
 ActionVersion:
   type: object
   additionalProperties: false
@@ -646,6 +734,9 @@ ActionCard:
       $ref: ../schemas/common.yaml#/Text
     impact:
       $ref: ../schemas/common.yaml#/Text
+    fields:
+      type: object
+      description: 本版本的可编辑字段，由 kind 决定。目标、影响及授权信息不得作为编辑字段提交。
     proposedAt:
       $ref: ../schemas/common.yaml#/Instant
     expiresAt:
@@ -671,7 +762,54 @@ ActionCard:
   - proposedAt
   - expiresAt
   - status
-  description: 展示原目标、确认内容和影响。授权仅引用已保存版本。NOT_ACCEPTED 表示本次操作未生效且已排除迟到受理，核实已结束。
+  if:
+    properties:
+      status: {const: PENDING}
+  then:
+    oneOf:
+    - properties:
+        kind: {enum: [SET_SOURCE_ORDER]}
+        fields:
+          $ref: ../schemas/news.yaml#/SourceOrder
+      required: [fields]
+    - properties:
+        kind: {enum: [SET_SOURCE_ENABLED]}
+        fields:
+          $ref: ../schemas/news.yaml#/SourcePreference
+      required: [fields]
+    - properties:
+        kind: {enum: [CREATE_SUBSCRIPTION]}
+        fields:
+          $ref: ../schemas/agent.yaml#/SubscriptionActionFields
+      required: [fields]
+    - properties:
+        kind: {enum: [SET_DEFAULT_MODEL]}
+        fields:
+          $ref: ../schemas/agent.yaml#/DefaultModelActionFields
+      required: [fields]
+    - properties:
+        kind: {enum: [SET_NOTIFICATION_PREFERENCES]}
+        fields:
+          $ref: ../schemas/notification.yaml#/NotificationPatch
+      required: [fields]
+    - properties:
+        kind: {enum: [CREATE_MEMORY, UPDATE_MEMORY]}
+        fields:
+          $ref: ../schemas/agent.yaml#/MemoryActionFields
+      required: [fields]
+    - properties:
+        kind: {enum: [SET_ASSISTANT_PREFERENCES]}
+        fields:
+          $ref: ../schemas/agent.yaml#/AssistantPatch
+      required: [fields]
+    - properties:
+        kind: {enum: [CANCEL_SUBSCRIPTION, CLEAR_DEFAULT_MODEL, DELETE_CONVERSATION, DELETE_DIGEST, DELETE_MEMORY]}
+      not:
+        required: [fields]
+  else:
+    not:
+      required: [fields]
+  description: 仅可编辑的待确认卡片返回 fields。确认仅引用已保存的最新版本。NOT_ACCEPTED 表示本次操作未生效且已排除迟到受理，核实已结束。
 ConfirmedOutcome:
   oneOf:
   - type: object

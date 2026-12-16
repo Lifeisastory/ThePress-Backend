@@ -363,8 +363,10 @@ components:
       $ref: ./schemas/agent.yaml#/MemoryInput
     Memories:
       $ref: ./schemas/agent.yaml#/Memories
-    Range:
-      $ref: ./schemas/agent.yaml#/Range
+    DigestDateRange:
+      $ref: ./schemas/agent.yaml#/DigestDateRange
+    SubscriptionTimeRange:
+      $ref: ./schemas/agent.yaml#/SubscriptionTimeRange
     DigestRequest:
       $ref: ./schemas/agent.yaml#/DigestRequest
     DigestRequirements:
@@ -409,6 +411,14 @@ components:
       $ref: ./schemas/agent.yaml#/ConversationPage
     Conversation:
       $ref: ./schemas/agent.yaml#/Conversation
+    SubscriptionActionFields:
+      $ref: ./schemas/agent.yaml#/SubscriptionActionFields
+    DefaultModelActionFields:
+      $ref: ./schemas/agent.yaml#/DefaultModelActionFields
+    MemoryActionFields:
+      $ref: ./schemas/agent.yaml#/MemoryActionFields
+    ActionFields:
+      $ref: ./schemas/agent.yaml#/ActionFields
     ActionRevision:
       $ref: ./schemas/agent.yaml#/ActionRevision
     ActionVersion:

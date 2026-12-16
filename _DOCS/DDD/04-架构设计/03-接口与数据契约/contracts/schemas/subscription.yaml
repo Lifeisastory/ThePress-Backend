@@ -107,6 +107,7 @@ SubscriptionInput:
   properties:
     actionId:
       $ref: ../schemas/common.yaml#/Id
+      description: 本人直接创建与取消共用的操作标识。首次提交前生成，手动重试沿用原标识及完整原输入。
     confirmed:
       $ref: ../schemas/common.yaml#/Confirmed
     templateId:
@@ -137,9 +138,10 @@ SubscriptionInput:
   - schedule
   - modelChoice
   - detail
-  description: 省略模板为自定义。省略回溯时每日取 86400 秒，每周取 604800 秒。
+  description: 省略模板为自定义。省略回溯时每日取 86400 秒，每周取 604800 秒。ALL 在每期首次检索时展开为全部已登记来源，该期重试沿用相同集合。SELECTED 中每个来源须已登记。全局停用仍可检索保留的历史，个人首页选择不影响检索。
 Subscription:
   type: object
+  description: sources 返回创建时确认的 ALL 或 SELECTED，不随每期检索结果变化。
   additionalProperties: false
   properties:
     subscriptionId:
@@ -214,6 +216,7 @@ SubscriptionReceipt:
   - operation
   - effectiveAt
 SubscriptionResult:
+  description: PROCESSING 等待后重查。UNKNOWN 时可由本人选择以原标识和原输入重试。SUCCEEDED、REJECTED、NOT_ACCEPTED 均为终态，NOT_ACCEPTED 的原请求不得再受理。
   oneOf:
   - type: object
     additionalProperties: false

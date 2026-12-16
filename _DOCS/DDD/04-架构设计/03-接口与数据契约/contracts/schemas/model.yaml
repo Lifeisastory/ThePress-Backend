@@ -760,4 +760,4 @@ QuotaUsage:
     - policySource
     - mode
     - available
-  description: reserved 包含 pendingVerification。无限额时 available 为 null。
+  description: 常规系统调用在两种模式下都逐次预占。reserved 包含已发出未结算的占用和待核实占用，pendingVerification 是其子集。不限时以上计数仍有效，available 为 null。有限时 available 为 max(0, limit - used - reserved)。

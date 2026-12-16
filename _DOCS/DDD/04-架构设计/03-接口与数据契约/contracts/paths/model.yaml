@@ -219,7 +219,7 @@
     - BC04-模型管理
     operationId: getMyQuota
     summary: 查询本人今日额度与使用情况
-    description: 查询本人今日额度与使用情况。
+    description: 查询本人今日额度。不限次数时仍返回已用、预占及其中待核实的次数，可用次数为 null。
     security:
     - bearerAuth: []
     x-access: USER
@@ -241,6 +241,15 @@
             examples:
               quota:
                 externalValue: ../examples/model/quota.json
+              unlimited:
+                value:
+                  date: '2026-12-16'
+                  used: 9
+                  reserved: 1
+                  pendingVerification: 0
+                  policySource: ACCOUNT
+                  mode: UNLIMITED
+                  available: null
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -633,7 +642,7 @@
     - BC04-模型管理
     operationId: setGlobalQuota
     summary: 调整全局默认额度
-    description: 调整全局默认额度。
+    description: 调整全局默认额度，仅对跟随全局的账号生效。保留已用及在途占用。
     security:
     - bearerAuth: []
     x-access: ADMIN
@@ -709,7 +718,7 @@
     - BC04-模型管理
     operationId: getAccountQuota
     summary: 查询账号今日额度及用量
-    description: 查询账号今日额度及用量。
+    description: 查询账号今日额度及用量。切换策略后保留当日已用、已发出未结算及待核实的占用。
     security:
     - bearerAuth: []
     x-access: ADMIN
@@ -734,6 +743,27 @@
           application/json:
             schema:
               $ref: ../schemas/model.yaml#/QuotaUsage
+            examples:
+              before-settlement:
+                value:
+                  date: '2026-12-16'
+                  used: 9
+                  reserved: 1
+                  pendingVerification: 0
+                  policySource: ACCOUNT
+                  mode: LIMITED
+                  limit: 10
+                  available: 0
+              after-settlement:
+                value:
+                  date: '2026-12-16'
+                  used: 10
+                  reserved: 0
+                  pendingVerification: 0
+                  policySource: ACCOUNT
+                  mode: LIMITED
+                  limit: 10
+                  available: 0
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -751,7 +781,7 @@
     - BC04-模型管理
     operationId: setAccountQuota
     summary: 单独设置账号额度
-    description: 单独设置账号额度。
+    description: 单独设置账号额度。从不限切回有限时保留当日已用及在途占用，仅释放超额且明确未发出的预占。
     security:
     - bearerAuth: []
     x-access: ADMIN
@@ -800,7 +830,7 @@
     - BC04-模型管理
     operationId: clearAccountQuota
     summary: 恢复跟随全局额度
-    description: 恢复跟随全局额度。
+    description: 恢复跟随全局额度。按新上限复核原预占，保留已用及在途占用。
     security:
     - bearerAuth: []
     x-access: ADMIN

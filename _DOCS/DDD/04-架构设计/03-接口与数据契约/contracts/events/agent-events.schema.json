@@ -556,7 +556,6 @@
             "USER_STOPPED",
             "SYSTEM_QUOTA_EXHAUSTED",
             "QUOTA_RESERVED",
-            "INSUFFICIENT_MATERIAL",
             "INTERRUPTED"
           ]
         },
