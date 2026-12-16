@@ -1,7 +1,8 @@
 {
   "type": "DIGEST_GENERATED",
   "notificationId": "n_1",
-  "version": 1,
+  "recipientTag": "7fb3d9e0ab1c4f72b685c3016d95e820",
+  "version": 2,
   "preview": false,
   "issuedAt": "2026-12-16T00:00:00Z",
   "digestId": "digest_1",

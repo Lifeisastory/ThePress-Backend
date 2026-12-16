@@ -1,7 +1,8 @@
 {
   "type": "SYSTEM_QUOTA_EXHAUSTED",
   "notificationId": "n_6",
-  "version": 1,
+  "recipientTag": "7fb3d9e0ab1c4f72b685c3016d95e820",
+  "version": 2,
   "preview": true,
   "issuedAt": "2026-12-16T00:00:00Z",
   "expiresAt": "2026-12-16T16:00:00Z",

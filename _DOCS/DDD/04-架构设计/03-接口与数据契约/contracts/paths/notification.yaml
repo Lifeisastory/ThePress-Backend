@@ -82,7 +82,7 @@
     - BC06-通知
     operationId: getDeviceStatus
     summary: 读取当前登录实例接收状态
-    description: 读取当前登录实例接收状态。
+    description: 只读取当前登录在本实例上的登记。ACTIVE 返回原 recipientTag，重复查询不生成新标识。
     security:
     - bearerAuth: []
     x-access: USER
@@ -101,6 +101,9 @@
           application/json:
             schema:
               $ref: ../schemas/notification.yaml#/DeviceStatus
+            examples:
+              active:
+                externalValue: ../examples/notification/device.json
       '400':
         $ref: ../openapi.yaml#/components/responses/Error400
       '401':
@@ -114,14 +117,14 @@
     - BC06-通知
     operationId: registerDevice
     summary: 登记或更新当前实例
-    description: 从会话确定实例。已登记的同一会话更新须匹配 previousVersion。新会话可替换原关联。
+    description: 从会话确定实例。首次登记、新登录或停用后重新登记时生成随机 recipientTag。同一有效登记更新须匹配 previousVersion，凭据或权限变化保留 recipientTag。
     security:
     - bearerAuth: []
     x-access: USER
     x-user-activity: false
     x-use-cases:
     - BC06-CMD02
-    x-recovery: 读取 getDeviceStatus，按当前会话及最新关联版本更新，不重放旧凭据。
+    x-recovery: 读取 getDeviceStatus，取回当前有效登记的接收标识。确需更新时按当前会话及最新关联版本更新，不重放旧凭据。
     requestBody:
       required: true
       content:
@@ -163,7 +166,7 @@
     - BC06-通知
     operationId: deactivateDevice
     summary: 按原关联版本停用当前实例
-    description: 按原关联版本停用当前实例。
+    description: 按原关联版本停用当前实例，同时作废匹配的通知接收标识。
     security:
     - bearerAuth: []
     x-access: USER

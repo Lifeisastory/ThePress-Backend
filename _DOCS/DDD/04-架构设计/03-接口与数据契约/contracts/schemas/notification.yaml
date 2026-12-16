@@ -68,8 +68,25 @@ DeviceStatus:
       - UNKNOWN
     associationVersion:
       $ref: ../schemas/common.yaml#/Version
+    recipientTag:
+      type: string
+      minLength: 32
+      maxLength: 32
+      pattern: '^[0-9a-f]{32}$'
+      description: 当前实例本次登录登记的随机通知接收标识。只供展示前比对，同一有效关联刷新凭据时不变。
   required:
   - registration
   - permission
   - eligible
-  description: 未登记可无版本。状态仅反映当前登录实例的设备资格。
+  if:
+    properties:
+      registration:
+        const: ACTIVE
+  then:
+    required:
+    - recipientTag
+  else:
+    not:
+      required:
+      - recipientTag
+  description: 仅反映本人当前登录实例的登记，未登记可无版本。仅 ACTIVE 返回接收标识，不能用它认证或授权。
